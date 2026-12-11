@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gate to Haramain 3D — Ayham Mohammed Adyan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --bg-navy: #070d19;
+      --panel-bg: rgba(11, 20, 38, 0.86);
+      --panel-border: rgba(212, 175, 55, 0.28);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --danger: #f43f5e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-navy);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Executive HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .hud-pointer {
+      pointer-events: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-card {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .pill strong {
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn {
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--gold);
+      background: rgba(21, 35, 64, 0.94);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e2be47, #b88b1e);
+      color: #070d19;
+      border: none;
+    }
+
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #f0cf5c, #c99a28);
+      color: #070d19;
+    }
+
+    .btn-emerald {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .btn-sky {
+      background: var(--sky-soft);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    /* Route Stepper */
+    .route-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .route-chip {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-muted);
+    }
+
+    .route-chip.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .route-chip.done {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    /* Mission Prompt Banner */
+    .mission-box {
+      max-width: 560px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--panel-border);
+      border-left: 4px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .mission-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .mission-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .mission-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+    }
+
+    .dpad button {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 12px;
+      color: var(--text-main);
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad button:active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      transform: scale(0.96);
+    }
+
+    .dpad .empty {
+      visibility: hidden;
+    }
+
+    .action-cluster {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toast {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 25;
+      background: rgba(11, 20, 38, 0.95);
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Quick Intro Card */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 13, 25, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 470px;
+      background: rgba(10, 19, 36, 0.94);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .intro-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--panel-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .intro-card h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .intro-card h1 span {
+      color: var(--gold);
+    }
+
+    .intro-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .intro-route {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: #cbd5e1;
+    }
+
+    .intro-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .intro-actions .btn-gold {
+      flex: 1;
+      justify-content: center;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+    }
+
+    /* Modals (Checkpoint / Wallet / Memories / Summary) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 9, 18, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0b1426;
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .modal-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .close-x {
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text-main);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .arabic-box {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .arabic-script {
+      font-family: 'Noto Naskh Arabic', serif;
+      font-size: 1.45rem;
+      line-height: 1.85;
+      color: #fef3c7;
+      text-align: right;
+      direction: rtl;
+    }
+
+    .arabic-translit {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--sky);
+      margin-top: 6px;
+    }
+
+    .arabic-meaning {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(17, 29, 54, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--gold);
+      background: rgba(26, 44, 80, 0.96);
+      transform: translateX(2px);
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background: var(--emerald-soft);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #a7f3d0;
+    }
+
+    .feedback-box.retry {
+      display: block;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fecdd3;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .wallet-item {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .wallet-item.active-item {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .wallet-label {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .wallet-val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .wallet-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .memory-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .memory-visual {
+      height: 78px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      margin-bottom: 10px;
+      background: linear-gradient(125deg, rgba(212, 175, 55, 0.18), rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .memory-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .memory-badge {
+      font-size: 0.72rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+
+    @media (max-width: 640px) {
+      .dpad {
+        grid-template-columns: repeat(3, 42px);
+        grid-template-rows: repeat(2, 42px);
+      }
+      .mission-box {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="toast" class="toast"></div>
+
+  <!-- Quick Intro Screen -->
+  <div id="intro-overlay">
+    <div class="intro-card">
+      <div class="intro-badge">AYHAM MOHAMMED ADYAN • 3D EDITION</div>
+      <h1>Gate to <span>Haramain</span> 3D</h1>
+      <p>
+        Walk through outdoor terminals, high-speed rail, and sacred landmarks with friendly guides,
+        quick Arabic practice, 500ml perfume checked-baggage care, Nusuk permit check, and your Memory Log.
+      </p>
+      <div class="intro-route">
+        DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC
+      </div>
+      <div class="intro-actions">
+        <button id="btn-start" class="btn btn-gold">Start Journey</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main HUD -->
+  <div id="hud">
+    <div class="top-bar">
+      <div class="brand-card hud-pointer">
+        <div class="brand-title">Gate to Haramain 3D</div>
+        <div class="brand-sub" id="hud-location">Dhaka Airport (DAC) • Exterior Plaza & Apron</div>
+        <div class="route-strip" id="route-strip"></div>
+      </div>
+
+      <div class="stats-row hud-pointer">
+        <div class="pill">Reps: <strong id="hud-reps">0 / 8</strong></div>
+        <div class="pill">Score: <strong id="hud-score">0</strong></div>
+        <button class="btn btn-sky" id="btn-wallet">Travel Kit</button>
+        <button class="btn btn-gold" id="btn-memories">Memory Log</button>
+        <button class="btn" id="btn-sound">Sound: ON</button>
+      </div>
+    </div>
+
+    <div class="mission-box hud-pointer">
+      <div class="mission-tag" id="mission-tag">STAGE 1 OF 4 • DHAKA (DAC)</div>
+      <div class="mission-text" id="mission-text">Walk out onto the DAC airport plaza or approach the friendly Departure Desk.</div>
+      <div class="mission-hint" id="mission-hint">Use WASD / Arrows, D-Pad, Guide Me, or Quick Rep for instant practice.</div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="dpad hud-pointer" aria-label="Movement controls">
+        <div class="empty"></div>
+        <button data-dir="up" title="Forward (W / Up)">▲</button>
+        <div class="empty"></div>
+        <button data-dir="left" title="Left (A / Left)">◀</button>
+        <button data-dir="down" title="Back (S / Down)">▼</button>
+        <button data-dir="right" title="Right (D / Right)">▶</button>
+      </div>
+
+      <div class="action-cluster hud-pointer">
+        <button class="btn btn-emerald" id="btn-quick-rep">⚡ Quick Rep</button>
+        <button class="btn btn-sky" id="btn-guide">🧭 Guide Me</button>
+        <button class="btn btn-gold" id="btn-interact">✨ Open Checkpoint</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkpoint / Rep Modal -->
+  <div id="checkpoint-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="cp-title">Checkpoint</div>
+          <div class="modal-sub" id="cp-sub">Friendly Guide</div>
+        </div>
+        <button class="close-x" id="cp-close">✕</button>
+      </div>
+      <div id="cp-arabic-wrap" class="arabic-box" style="display:none;">
+        <div class="arabic-script" id="cp-ar"></div>
+        <div class="arabic-translit" id="cp-tr"></div>
+        <div class="arabic-meaning" id="cp-en"></div>
+      </div>
+      <p id="cp-prompt" style="font-size:0.92rem; line-height:1.5; margin-bottom:14px;"></p>
+      <div id="cp-choices" class="choices-list"></div>
+      <div id="cp-feedback" class="feedback-box"></div>
+      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-gold" id="cp-next" style="display:none;">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Travel Kit Modal (No Bank/Payment Cards) -->
+  <div id="wallet-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Ayham's Travel Kit</div>
+          <div class="modal-sub">Permits, baggage care & flight readiness</div>
+        </div>
+        <button class="close-x" id="wallet-close">✕</button>
+      </div>
+      <div class="wallet-grid" id="wallet-grid"></div>
+    </div>
+  </div>
+
+  <!-- Photo & Message Memory Log Modal -->
+  <div id="memory-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Photo & Message Memory Log</div>
+          <div class="modal-sub">Snapshots & notes collected along DAC → MED → Makkah → KAIA → DAC</div>
+        </div>
+        <button class="close-x" id="memory-close">✕</button>
+      </div>
+      <div id="memory-list"></div>
+    </div>
+  </div>
+
+  <!-- Final Summary Modal -->
+  <div id="summary-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Journey Complete!</div>
+          <div class="modal-sub">Ayham Mohammed Adyan • Full Umrah Route</div>
+        </div>
+        <button class="close-x" id="summary-close">✕</button>
+      </div>
+      <p style="font-size:0.92rem; line-height:1.55; margin-bottom:14px;">
+        MashaAllah! You completed all 4 stages and 8 friendly travel & Arabic reps across
+        <strong>Dhaka (DAC) → Madinah (MED) → Makkah (HSR & Kaaba) → Jeddah (KAIA) → Dhaka (DAC)</strong>.
+      </p>
+      <div class="wallet-grid" style="margin-bottom:16px;">
+        <div class="wallet-item active-item">
+          <div class="wallet-label">Reps Completed</div>
+          <div class="wallet-val" id="sum-reps">8 / 8</div>
+          <div class="wallet-note">All airport, HSR, Nusuk & Arabic reps</div>
+        </div>
+        <div class="wallet-item active-item">
+          <div class="wallet-label">Journey Score</div>
+          <div class="wallet-val" id="sum-score">800</div>
+          <div class="wallet-note">Friendly & smooth navigation</div>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-sky" id="sum-open-memories">View Memory Log</button>
+        <button class="btn btn-gold" id="sum-replay">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sound FX using Web Audio API (no external audio files needed)
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      ensure() {
+        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new Ctx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+      playTone(freq = 520, duration = 0.14, type = 'sine', gainVal = 0.08) {
+        if (!this.enabled) return;
+        this.ensure();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      }
+      success() {
+        this.playTone(587.33, 0.12, 'triangle', 0.09);
+        setTimeout(() => this.playTone(880, 0.18, 'triangle', 0.09), 90);
+      }
+      step() {
+        this.playTone(340, 0.05, 'sine', 0.03);
+      }
+      chime() {
+        this.playTone(659.25, 0.14, 'sine', 0.07);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // Route & 8 Friendly Reps across DAC -> MED -> Makkah (HSR & Kaaba) -> KAIA -> DAC
+    const STAGES = [
+      {
+        id: 0,
+        code: 'DAC',
+        chip: '1. Dhaka (DAC)',
+        name: 'Hazrat Shahjalal Int. Airport (DAC)',
+        subtitle: 'Exterior Plaza, Apron & Departure Desk',
+        skyColor: 0x0b1d3a,
+        groundColor: 0x1e293b,
+        accentColor: 0x38bdf8,
+        landmarkType: 'airport_dac',
+        guidePos: { x: 0, z: -6 },
+        guideLabel: 'Tariq (Friendly Airport Helper)',
+        missionText: 'Explore the outdoor DAC plaza & runway apron, or walk to Tariq at the Departure Desk.',
+        missionHint: 'Tip: Walk to the glowing golden ring or tap Quick Rep anytime.',
+        reps: [
+          {
+            id: 'dac-1',
+            tag: 'REP 1 • DEPARTURE & GREETING',
+            title: 'Warm Welcome at Dhaka (DAC)',
+            speaker: 'Tariq — Friendly Departure Helper',
+            prompt: 'Tariq smiles warmly: "Assalamu Alaikum, Ayham! Ready for your flight from Dhaka to Madinah? How are you feeling today?"',
+            arabic: null,
+            choices: [
+              {
+                label: 'Wa Alaikum Assalam, Tariq! Excited and ready for Madinah.',
+                correct: true,
+                feedback: 'Tariq beams: "MashAllah! Take a look around the bright DAC plaza and apron—smooth travels ahead!"',
+                memory: {
+                  id: 'mem-dac',
+                  stage: 'DAC • Dhaka',
+                  title: 'Morning Departure at Dhaka (DAC)',
+                  note: 'Warm send-off on the DAC outdoor plaza with clear skies toward Madinah.',
+                  tag: 'DEPARTURE SNAPSHOT'
+                }
+              },
+              {
+                label: 'Ignore Tariq and walk away without replying.',
+                correct: false,
+                feedback: 'Tariq waves kindly—try a warm greeting back so we can check your departure steps!'
+              }
+            ]
+          },
+          {
+            id: 'dac-2',
+            tag: 'REP 2 • 500ML PERFUME & LUGGAGE',
+            title: 'Packing Two 500ml Perfume Bottles',
+            speaker: 'Tariq — Friendly Baggage Guide',
+            prompt: 'Tariq checks your bag gently: "You have two 500ml perfume bottles. Where should they go for safe air travel?"',
+            arabic: null,
+            choices: [
+              {
+                label: 'Pack both 500ml bottles safely padded inside checked luggage.',
+                correct: true,
+                feedback: 'Tariq nods happily: "Spot on! Checked baggage keeps your 500ml perfumes safe and hassle-free."',
+                kitUpdate: { perfume: '2 × 500ml Packed Safely in Checked Bag' }
+              },
+              {
+                label: 'Carry both large 500ml bottles loose in cabin carry-on.',
+                correct: false,
+                feedback: 'Friendly tip: Large 500ml liquids belong securely packed in checked luggage rather than loose cabin carry-on.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 1,
+        code: 'MED',
+        chip: '2. Madinah (MED)',
+        name: 'Prince Mohammad Bin Abdulaziz Int. Airport (MED)',
+        subtitle: 'Outdoor Arrival Plaza, Terminal & Shuttle Gate',
+        skyColor: 0x0c2438,
+        groundColor: 0x263244,
+        accentColor: 0x10b981,
+        landmarkType: 'airport_med',
+        guidePos: { x: 4, z: -5 },
+        guideLabel: 'Salman (Friendly Madinah Host)',
+        missionText: 'Walk across the sunny Madinah (MED) exterior plaza & aircraft apron, or meet Salman.',
+        missionHint: 'Practice your first friendly Arabic travel phrase at MED!',
+        reps: [
+          {
+            id: 'med-1',
+            tag: 'REP 3 • ARABIC DOCUMENT CHECK',
+            title: 'Boarding Pass & Passport in Arabic',
+            speaker: 'Salman — Friendly Terminal Host (MED)',
+            prompt: 'Salman greets you with a kind smile and asks politely for your travel papers in Arabic:',
+            arabic: {
+              ar: 'بِطَاقَةُ الصُّعُودِ وَجَوَازُ السَّفَرِ مِنْ فَضْلِكَ',
+              tr: 'Bitaqat al-su'ud wa jawaz al-safar min fadlik',
+              en: 'Boarding pass and passport, please.'
+            },
+            choices: [
+              {
+                label: 'Hand over your passport and boarding pass with a smile: "Tafaddal, thank you!"',
+                correct: true,
+                feedback: 'Salman smiles warmly: "Ahlan wa sahlan, Ayham! Welcome to peaceful Madinah."',
+                kitUpdate: { docs: 'Passport & Boarding Pass Verified' },
+                memory: {
+                  id: 'mem-med',
+                  stage: 'MED • Madinah',
+                  title: 'Arrival Breeze at Madinah (MED)',
+                  note: 'Stepped outside MED terminal with friendly greetings and calm desert light.',
+                  tag: 'MADINAH MESSAGE'
+                }
+              },
+              {
+                label: 'Walk past the desk without showing your documents.',
+                correct: false,
+                feedback: 'Salman chuckles kindly: "Just hand over your passport and boarding pass first, my friend!"'
+              }
+            ]
+          },
+          {
+            id: 'med-2',
+            tag: 'REP 4 • MADINAH TO HARAMAIN RAIL',
+            title: 'Heading Toward Makkah & HSR',
+            speaker: 'Salman — Friendly Transit Helper',
+            prompt: 'Salman points toward the sleek rail link: "Ready for the next leg toward Makkah and the Haramain High-Speed Rail?"',
+            arabic: null,
+            choices: [
+              {
+                label: 'Yes! Let us head to Makkah and the Haramain HSR Station.',
+                correct: true,
+                feedback: 'Salman waves cheerfully: "May your journey to Makkah be easy and blessed!"'
+              },
+              {
+                label: 'Stay forever on the runway without boarding.',
+                correct: false,
+                feedback: 'Let us keep moving smoothly toward Makkah and the Haramain High-Speed Rail Station!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: 'MKH',
+        chip: '3. Makkah (HSR & Kaaba)',
+        name: 'Makkah • Haramain HSR Station & Sacred Kaaba',
+        subtitle: 'High-Speed Rail Platform, Nusuk Check & Kaaba Courtyard',
+        skyColor: 0x0f1a2e,
+        groundColor: 0x333846,
+        accentColor: 0xd4af37,
+        landmarkType: 'makkah_hsr_kaaba',
+        guidePos: { x: -4, z: -6 },
+        guideLabel: 'Bilal (Friendly HSR & Nusuk Guide)',
+        missionText: 'Explore the 3D Haramain HSR Station & Kaaba courtyard, or visit Bilal at the checkpoint.',
+        missionHint: 'Both the HSR station and the Kaaba landmark are right here in the Makkah scene!',
+        reps: [
+          {
+            id: 'mkh-1',
+            tag: 'REP 5 • NUSUK PERMIT & HSR TICKET',
+            title: 'Nusuk App & Haramain High-Speed Rail',
+            speaker: 'Bilal — Friendly Station Guide',
+            prompt: 'Bilal welcomes you at the Haramain HSR concourse: "Please show your Nusuk app permit and HSR rail ticket so we can board smoothly."',
+            arabic: null,
+            choices: [
+              {
+                label: 'Open the Nusuk app QR permit & HSR e-ticket for a quick scan.',
+                correct: true,
+                feedback: 'Bilal smiles: "Verified! The Haramain train and sacred courtyard are right ahead."',
+                kitUpdate: { nusuk: 'Nusuk Permit & HSR Ticket Active' }
+              },
+              {
+                label: 'Skip the Nusuk permit check completely.',
+                correct: false,
+                feedback: 'Bilal gently reminds you: "A quick Nusuk check keeps everything smooth and organized!"'
+              }
+            ]
+          },
+          {
+            id: 'mkh-2',
+            tag: 'REP 6 • KAABA COURTYARD REFLECTION',
+            title: 'At the Sacred Kaaba Landmark',
+            speaker: 'Bilal — Friendly Makkah Companion',
+            prompt: 'Standing before the 3D Kaaba and HSR plaza, Bilal asks softly: "What would you like to save in your Memory Log from Makkah?"',
+            arabic: null,
+            choices: [
+              {
+                label: 'Save a peaceful snapshot & heartfelt dua note in the Memory Log.',
+                correct: true,
+                feedback: 'Bilal nods warmly: "Saved to your Memory Log! Every moment remembered with gratitude."',
+                memory: {
+                  id: 'mem-mkh',
+                  stage: 'MKH • Makkah',
+                  title: 'Haramain HSR & Kaaba Courtyard',
+                  note: 'High-speed rail convenience paired with serenity by the Kaaba landmark.',
+                  tag: 'MAKKAH MEMORY'
+                }
+              },
+              {
+                label: 'Leave without saving any memory note.',
+                correct: false,
+                feedback: 'Saving a short memory note helps you remember this stage later—give it a tap!'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: 'KAIA→DAC',
+        chip: '4. Jeddah (KAIA) → Dhaka (DAC)',
+        name: 'Jeddah Airport (KAIA) Return to Dhaka (DAC)',
+        subtitle: 'Outdoor Terminal Apron, Delay Voucher & Dhaka Arrival',
+        skyColor: 0x09182e,
+        groundColor: 0x1e2b3d,
+        accentColor: 0x38bdf8,
+        landmarkType: 'kaia_to_dac',
+        guidePos: { x: 0, z: -5 },
+        guideLabel: 'Nadia (Friendly Flight & Return Coordinator)',
+        missionText: 'Walk the Jeddah (KAIA) exterior terminal & apron, handle the flight delay in Arabic, and return to DAC.',
+        missionHint: 'Finish both return reps to complete your full journey back to Dhaka!',
+        reps: [
+          {
+            id: 'kaia-1',
+            tag: 'REP 7 • DELAY & ARABIC FOOD VOUCHER',
+            title: '4-Hour Takeoff Delay in Arabic',
+            speaker: 'Nadia — Friendly Airline Coordinator (KAIA)',
+            prompt: 'Nadia gives a kind update: "Takeoff is delayed by 4 hours. How do you ask for a food voucher in Arabic?"',
+            arabic: {
+              ar: 'بِسَبَبِ هَذَا التَّأْخِيرِ، هَلْ يُمْكِنُنِي الْحُصُولُ عَلَى قَسِيمَةِ طَعَامٍ؟',
+              tr: 'Bisabab hadha al-ta'khir, hal yumkinuni al-husul 'ala qasimat ta'am?',
+              en: 'Because of this delay, can I get a food voucher?'
+            },
+            choices: [
+              {
+                label: 'Ask politely in Arabic: "Bisabab hadha al-ta'khir, hal yumkinuni al-husul 'ala qasimat ta'am?"',
+                correct: true,
+                feedback: 'Nadia smiles brightly: "Of course, Ayham! Here is your meal voucher—enjoy a comfortable break."',
+                kitUpdate: { voucher: 'Meal Voucher Issued (4h Delay)' }
+              },
+              {
+                label: 'Complain loudly without asking for the voucher.',
+                correct: false,
+                feedback: 'Nadia stays calm and kind: "Try asking politely for the food voucher so I can hand it right over!"'
+              }
+            ]
+          },
+          {
+            id: 'kaia-2',
+            tag: 'REP 8 • RETURN FLIGHT TO DHAKA (DAC)',
+            title: 'Safe Landing Back at Dhaka (DAC)',
+            speaker: 'Nadia — Friendly Return Host',
+            prompt: 'Nadia waves as your flight touches down smoothly back at Dhaka (DAC): "Ready to log your safe return home?"',
+            arabic: null,
+            choices: [
+              {
+                label: 'Yes! Log safe arrival at Dhaka (DAC) and view the journey summary.',
+                correct: true,
+                feedback: 'Nadia smiles: "Alhamdulillah! Welcome back home to Dhaka, Ayham!"',
+                memory: {
+                  id: 'mem-dac-return',
+                  stage: 'DAC • Return',
+                  title: 'Safe Return to Dhaka (DAC)',
+                  note: 'Completed the full DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC route.',
+                  tag: 'RETURN LOG'
+                }
+              },
+              {
+                label: 'Stay in Jeddah and miss the return log.',
+                correct: false,
+                feedback: 'Let us complete the return log back to Dhaka (DAC)!'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Game State
+    const state = {
+      started: false,
+      stageIndex: 0,
+      repIndexInStage: 0,
+      completedReps: new Set(),
+      score: 0,
+      kit: {
+        perfume: 'Two 500ml Bottles (Ready to Pack)',
+        docs: 'Passport & Boarding Pass Ready',
+        nusuk: 'Nusuk Permit Pending Check',
+        voucher: 'Not Needed Yet'
+      },
+      memories: [
+        {
+          id: 'mem-start',
+          stage: 'JOURNEY LOG',
+          title: 'Ayham Mohammed Adyan — Route Ready',
+          note: 'DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC simulator initialized.',
+          tag: 'START NOTE'
+        }
+      ],
+      guideActive: false
+    };
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Three.js Scene Setup
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1d3a);
+    scene.fog = new THREE.FogExp2(0x0b1d3a, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(0, 11, 15);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.05);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    dirLight.position.set(16, 26, 14);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
+
+    // Dynamic Environment Group
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    // Player Avatar (Ayham)
+    const player = new THREE.Group();
+    const bodyMesh = new THREE.Mesh(
+      new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.9, 6, 12) : new THREE.CylinderGeometry(0.42, 0.48, 1.5, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
+    );
+    bodyMesh.position.y = 1.0;
+    bodyMesh.castShadow = true;
+    player.add(bodyMesh);
+
+    const headMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xeab68c, roughness: 0.6 })
+    );
+    headMesh.position.y = 2.0;
+    headMesh.castShadow = true;
+    player.add(headMesh);
+
+    const ringMesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.62, 0.78, 28),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+    );
+    ringMesh.rotation.x = -Math.PI / 2;
+    ringMesh.position.y = 0.04;
+    player.add(ringMesh);
+
+    player.position.set(0, 0, 5);
+    scene.add(player);
+
+    // Friendly NPC Guide
+    const npc = new THREE.Group();
+    const npcBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.5, 1.55, 16),
+      new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4 })
+    );
+    npcBody.position.y = 0.95;
+    npcBody.castShadow = true;
+    npc.add(npcBody);
+
+    const npcHead = new THREE.Mesh(
+      new THREE.SphereGeometry(0.35, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 })
+    );
+    npcHead.position.y = 1.95;
+    npcHead.castShadow = true;
+    npc.add(npcHead);
+
+    const beaconRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.15, 1.45, 32),
+      new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide })
+    );
+    beaconRing.rotation.x = -Math.PI / 2;
+    beaconRing.position.y = 0.05;
+    npc.add(beaconRing);
+
+    scene.add(npc);
+
+    // Guide Line to NPC
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0.2, 0),
+      new THREE.Vector3(0, 0.2, -5)
+    ]);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
+    const guideLine = new THREE.Line(lineGeo, lineMat);
+    guideLine.visible = false;
+    scene.add(guideLine);
+
+    function addPlane(w, d, color, x, y, z) {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, d),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0.08 })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      envGroup.add(m);
+      return m;
+    }
+
+    function addBox(w, h, d, color, x, y, z, emissive = 0x000000) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.15, emissive, emissiveIntensity: emissive ? 0.2 : 0 })
+      );
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      envGroup.add(m);
+      return m;
+    }
+
+    function addAirplane(x, z, rotY = 0, accent = 0x38bdf8) {
+      const plane = new THREE.Group();
+      const fuselage = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.75, 0.75, 9.5, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+      );
+      fuselage.rotation.x = Math.PI / 2;
+      fuselage.position.y = 1.6;
+      fuselage.castShadow = true;
+      plane.add(fuselage);
+
+      const stripe = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.77, 0.77, 9.5, 16),
+        new THREE.MeshStandardMaterial({ color: accent, roughness: 0.35 })
+      );
+      stripe.rotation.x = Math.PI / 2;
+      stripe.scale.set(1.01, 1.01, 0.25);
+      stripe.position.y = 1.6;
+      plane.add(stripe);
+
+      const wing = new THREE.Mesh(
+        new THREE.BoxGeometry(11.5, 0.18, 2.2),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
+      );
+      wing.position.set(0, 1.55, 0.2);
+      wing.castShadow = true;
+      plane.add(wing);
+
+      const tail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 2.5, 1.8),
+        new THREE.MeshStandardMaterial({ color: accent, roughness: 0.35 })
+      );
+      tail.position.set(0, 2.5, -4.1);
+      tail.rotation.x = -0.25;
+      plane.add(tail);
+
+      plane.position.set(x, 0, z);
+      plane.rotation.y = rotY;
+      envGroup.add(plane);
+    }
+
+    function addLampPost(x, z) {
+      addBox(0.16, 4.5, 0.16, 0x64748b, x, 2.25, z);
+      addBox(0.55, 0.18, 0.3, 0xfef08a, x, 4.55, z, 0xfacc15);
+    }
+
+    function buildAirportExterior(accentColor) {
+      // Wide outdoor apron & plaza
+      addPlane(95, 95, 0x1e293b, 0, 0, -6);
+      // Terminal plaza walkway
+      addPlane(18, 34, 0x334155, 0, 0.015, 2);
+      // Runway strip outside
+      addPlane(70, 7, 0x0f172a, 0, 0.02, -22);
+      for (let rx = -28; rx <= 28; rx += 7) {
+        addPlane(3.2, 0.45, 0xf8fafc, rx, 0.03, -22);
+      }
+      // Terminal exterior facade & glass canopy
+      addBox(28, 6.5, 5.5, 0x1e3a5f, 0, 3.25, 13);
+      addBox(24, 0.35, 3.8, accentColor, 0, 4.2, 9.8);
+      // Control tower outside
+      addBox(2.2, 11, 2.2, 0x475569, -18, 5.5, -14);
+      addBox(3.8, 1.8, 3.8, 0x7dd3fc, -18, 11.5, -14, 0x38bdf8);
+      // Parked 3D aircraft on apron
+      addAirplane(-12, -13, 0.25, accentColor);
+      addAirplane(14, -14, -0.2, accentColor);
+      // Exterior plaza lamps
+      [[-7, 6], [7, 6], [-7, -2], [7, -2]].forEach(([lx, lz]) => addLampPost(lx, lz));
+    }
+
+    function buildMakkahHsrAndKaaba() {
+      // Sacred plaza & HSR station concourse
+      addPlane(95, 95, 0x2a2d36, 0, 0, -6);
+      addPlane(24, 24, 0xe2e8f0, 0, 0.015, -7);
+
+      // 3D Kaaba Landmark with Gold Kiswah Band
+      const kaabaGroup = new THREE.Group();
+      const cube = new THREE.Mesh(
+        new THREE.BoxGeometry(5.6, 5.8, 5.6),
+        new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.55, metalness: 0.1 })
+      );
+      cube.position.y = 2.9;
+      cube.castShadow = true;
+      kaabaGroup.add(cube);
+
+      const goldBand = new THREE.Mesh(
+        new THREE.BoxGeometry(5.74, 0.55, 5.74),
+        new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.25, metalness: 0.75, emissive: 0xd4af37, emissiveIntensity: 0.15 })
+      );
+      goldBand.position.y = 4.25;
+      kaabaGroup.add(goldBand);
+
+      kaabaGroup.position.set(8.5, 0, -10);
+      envGroup.add(kaabaGroup);
+
+      // Haramain High-Speed Rail (HSR) Station & Sleek Train
+      addBox(15, 5.2, 5.5, 0xf1f5f9, -11, 2.6, 5);
+      addBox(16, 0.45, 6.2, 0xd4af37, -11, 5.3, 5);
+      // HSR Rail tracks & train
+      addPlane(42, 2.2, 0x475569, 0, 0.02, 11.5);
+      addBox(14, 1.9, 1.6, 0xf8fafc, -2, 1.05, 11.5);
+      addBox(14.2, 0.35, 1.65, 0x10b981, -2, 1.35, 11.5);
+
+      [[-6, 1], [6, 1], [-6, -7], [6, -7]].forEach(([lx, lz]) => addLampPost(lx, lz));
+    }
+
+    function buildStageScene(stage) {
+      while (envGroup.children.length > 0) {
+        envGroup.remove(envGroup.children[0]);
+      }
+      scene.background = new THREE.Color(stage.skyColor);
+      scene.fog = new THREE.FogExp2(stage.skyColor, 0.011);
+
+      if (stage.landmarkType === 'makkah_hsr_kaaba') {
+        buildMakkahHsrAndKaaba();
+      } else {
+        buildAirportExterior(stage.accentColor);
+      }
+
+      player.position.set(0, 0, 5);
+      npc.position.set(stage.guidePos.x, 0, stage.guidePos.z);
+      beaconRing.material.color.setHex(stage.accentColor);
+      ringMesh.material.color.setHex(stage.accentColor);
+    }
+
+    // Current Rep Resolver
+    function getCurrentRep() {
+      const stage = STAGES[state.stageIndex];
+      return stage.reps[state.repIndexInStage] || stage.reps[0];
+    }
+
+    // HUD & Route Strip Update
+    function updateHUD() {
+      const stage = STAGES[state.stageIndex];
+      document.getElementById('hud-location').textContent = `${stage.name} • ${stage.subtitle}`;
+      document.getElementById('hud-reps').textContent = `${state.completedReps.size} / 8`;
+      document.getElementById('hud-score').textContent = String(state.score);
+
+      const strip = document.getElementById('route-strip');
+      strip.innerHTML = '';
+      STAGES.forEach((st, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'route-chip';
+        const allStageDone = st.reps.every((r) => state.completedReps.has(r.id));
+        if (allStageDone) chip.classList.add('done');
+        else if (idx === state.stageIndex) chip.classList.add('active');
+        chip.textContent = st.chip;
+        strip.appendChild(chip);
+      });
+
+      const rep = getCurrentRep();
+      document.getElementById('mission-tag').textContent = `STAGE ${stage.id + 1} OF 4 • ${rep.tag}`;
+      document.getElementById('mission-text').textContent = stage.missionText;
+      document.getElementById('mission-hint').textContent = `Next friendly rep: ${rep.title} (${stage.guideLabel})`;
+    }
+
+    // Checkpoint / Rep Modal Logic
+    let activeRepForModal = null;
+    let repAlreadyCounted = false;
+
+    function openCheckpointModal(customRep = null) {
+      const rep = customRep || getCurrentRep();
+      activeRepForModal = rep;
+      repAlreadyCounted = state.completedReps.has(rep.id);
+
+      document.getElementById('cp-title').textContent = rep.title;
+      document.getElementById('cp-sub').textContent = rep.speaker;
+      document.getElementById('cp-prompt').textContent = rep.prompt;
+
+      const arWrap = document.getElementById('cp-arabic-wrap');
+      if (rep.arabic) {
+        arWrap.style.display = 'block';
+        document.getElementById('cp-ar').textContent = rep.arabic.ar;
+        document.getElementById('cp-tr').textContent = rep.arabic.tr;
+        document.getElementById('cp-en').textContent = `"${rep.arabic.en}"`;
+      } else {
+        arWrap.style.display = 'none';
+      }
+
+      const fb = document.getElementById('cp-feedback');
+      fb.className = 'feedback-box';
+      fb.textContent = '';
+
+      const nextBtn = document.getElementById('cp-next');
+      nextBtn.style.display = 'none';
+
+      const choicesEl = document.getElementById('cp-choices');
+      choicesEl.innerHTML = '';
+
+      rep.choices.forEach((choice) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.label;
+        btn.addEventListener('click', () => {
+          if (choice.correct) {
+            sound.success();
+            fb.className = 'feedback-box ok';
+            fb.textContent = choice.feedback;
+            nextBtn.style.display = 'inline-flex';
+
+            if (!repAlreadyCounted) {
+              repAlreadyCounted = true;
+              state.completedReps.add(rep.id);
+              state.score += 100;
+            }
+            if (choice.kitUpdate) {
+              Object.assign(state.kit, choice.kitUpdate);
+            }
+            if (choice.memory && !state.memories.some((m) => m.id === choice.memory.id)) {
+              state.memories.unshift(choice.memory);
+            }
+            updateHUD();
+          } else {
+            sound.playTone(250, 0.16, 'sawtooth', 0.06);
+            fb.className = 'feedback-box retry';
+            fb.textContent = choice.feedback;
+          }
+        });
+        choicesEl.appendChild(btn);
+      });
+
+      document.getElementById('checkpoint-modal').classList.add('open');
+    }
+
+    function advanceAfterRep() {
+      document.getElementById('checkpoint-modal').classList.remove('open');
+      state.guideActive = false;
+      guideLine.visible = false;
+
+      if (state.completedReps.size >= 8) {
+        openSummaryModal();
+        return;
+      }
+
+      const stage = STAGES[state.stageIndex];
+      if (state.repIndexInStage + 1 < stage.reps.length) {
+        state.repIndexInStage += 1;
+        updateHUD();
+        showToast(`Next rep ready: ${getCurrentRep().title}`);
+      } else if (state.stageIndex + 1 < STAGES.length) {
+        state.stageIndex += 1;
+        state.repIndexInStage = 0;
+        buildStageScene(STAGES[state.stageIndex]);
+        updateHUD();
+        showToast(`Arrived at ${STAGES[state.stageIndex].chip}!`);
+      } else {
+        openSummaryModal();
+      }
+    }
+
+    // Travel Kit, Memory Log & Summary Modals
+    function openWalletModal() {
+      const grid = document.getElementById('wallet-grid');
+      grid.innerHTML = '';
+      const items = [
+        { label: 'Perfume Baggage Care', val: state.kit.perfume, note: 'Checked bag rule for 500ml bottles', active: state.kit.perfume.includes('Packed') },
+        { label: 'Travel Documents', val: state.kit.docs, note: 'Passport & boarding pass check', active: state.kit.docs.includes('Verified') },
+        { label: 'Nusuk & HSR Status', val: state.kit.nusuk, note: 'Makkah HSR & permit readiness', active: state.kit.nusuk.includes('Active') },
+        { label: 'Flight Delay Care', val: state.kit.voucher, note: 'Arabic food voucher request', active: state.kit.voucher.includes('Issued') }
+      ];
+      items.forEach((it) => {
+        const div = document.createElement('div');
+        div.className = `wallet-item ${it.active ? 'active-item' : ''}`;
+        div.innerHTML = `<div class="wallet-label">${it.label}</div><div class="wallet-val">${it.val}</div><div class="wallet-note">${it.note}</div>`;
+        grid.appendChild(div);
+      });
+      document.getElementById('wallet-modal').classList.add('open');
+    }
+
+    function openMemoryModal() {
+      const list = document.getElementById('memory-list');
+      list.innerHTML = '';
+      state.memories.forEach((m) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.innerHTML = `
+          <div class="memory-visual">
+            <span class="memory-code">${m.stage}</span>
+            <span class="memory-badge">${m.tag}</span>
+          </div>
+          <div style="font-weight:700; font-size:0.96rem; margin-bottom:4px;">${m.title}</div>
+          <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">${m.note}</div>
+        `;
+        list.appendChild(card);
+      });
+      document.getElementById('memory-modal').classList.add('open');
+    }
+
+    function openSummaryModal() {
+      sound.success();
+      document.getElementById('sum-reps').textContent = `${state.completedReps.size} / 8`;
+      document.getElementById('sum-score').textContent = String(state.score);
+      document.getElementById('summary-modal').classList.add('open');
+    }
+
+    function resetJourney() {
+      state.stageIndex = 0;
+      state.repIndexInStage = 0;
+      state.completedReps.clear();
+      state.score = 0;
+      state.guideActive = false;
+      guideLine.visible = false;
+      state.kit = {
+        perfume: 'Two 500ml Bottles (Ready to Pack)',
+        docs: 'Passport & Boarding Pass Ready',
+        nusuk: 'Nusuk Permit Pending Check',
+        voucher: 'Not Needed Yet'
+      };
+      state.memories = [
+        {
+          id: 'mem-start',
+          stage: 'JOURNEY LOG',
+          title: 'Ayham Mohammed Adyan — Route Ready',
+          note: 'DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC simulator initialized.',
+          tag: 'START NOTE'
+        }
+      ];
+      document.getElementById('summary-modal').classList.remove('open');
+      buildStageScene(STAGES[0]);
+      updateHUD();
+      showToast('Fresh journey started at Dhaka (DAC)!');
+    }
+
+    // Movement Input (Keyboard + D-Pad)
+    const keys = { up: false, down: false, left: false, right: false };
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
+      if (k === 's' || e.key === 'ArrowDown') keys.down = true;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
+      if (k === 'e' || k === 'enter') {
+        if (state.started && !document.querySelector('.modal-backdrop.open')) {
+          openCheckpointModal();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
+      if (k === 's' || e.key === 'ArrowDown') keys.down = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
+    });
+
+    document.querySelectorAll('.dpad button[data-dir]').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const press = (ev) => {
+        ev.preventDefault();
+        sound.ensure();
+        keys[dir] = true;
+      };
+      const release = () => {
+        keys[dir] = false;
+      };
+      btn.addEventListener('pointerdown', press);
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    // UI Button Listeners
+    document.getElementById('btn-start').addEventListener('click', () => {
+      sound.ensure();
+      sound.chime();
+      state.started = true;
+      document.getElementById('intro-overlay').style.display = 'none';
+      showToast('Welcome Ayham! Walk around or tap Quick Rep.');
+    });
+
+    document.getElementById('btn-quick-rep').addEventListener('click', () => {
+      sound.ensure();
+      openCheckpointModal();
+    });
+
+    document.getElementById('btn-interact').addEventListener('click', () => {
+      sound.ensure();
+      openCheckpointModal();
+    });
+
+    document.getElementById('btn-guide').addEventListener('click', () => {
+      sound.ensure();
+      state.guideActive = !state.guideActive;
+      guideLine.visible = state.guideActive;
+      showToast(state.guideActive ? 'Guide line pointing to friendly NPC!' : 'Guide line hidden.');
+    });
+
+    document.getElementById('btn-wallet').addEventListener('click', openWalletModal);
+    document.getElementById('btn-memories').addEventListener('click', openMemoryModal);
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      sound.enabled = !sound.enabled;
+      e.target.textContent = `Sound: ${sound.enabled ? 'ON' : 'OFF'}`;
+      if (sound.enabled) sound.chime();
+    });
+
+    document.getElementById('cp-close').addEventListener('click', () => {
+      document.getElementById('checkpoint-modal').classList.remove('open');
+    });
+    document.getElementById('cp-next').addEventListener('click', advanceAfterRep);
+    document.getElementById('wallet-close').addEventListener('click', () => {
+      document.getElementById('wallet-modal').classList.remove('open');
+    });
+    document.getElementById('memory-close').addEventListener('click', () => {
+      document.getElementById('memory-modal').classList.remove('open');
+    });
+    document.getElementById('summary-close').addEventListener('click', () => {
+      document.getElementById('summary-modal').classList.remove('open');
+    });
+    document.getElementById('sum-open-memories').addEventListener('click', () => {
+      document.getElementById('summary-modal').classList.remove('open');
+      openMemoryModal();
+    });
+    document.getElementById('sum-replay').addEventListener('click', resetJourney);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    let autoOpenedAtNpc = false;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      const modalOpen = Boolean(document.querySelector('.modal-backdrop.open'));
+      if (state.started && !modalOpen) {
+        const speed = 7.8;
+        let mx = 0;
+        let mz = 0;
+        if (keys.left) mx -= 1;
+        if (keys.right) mx += 1;
+        if (keys.up) mz -= 1;
+        if (keys.down) mz += 1;
+
+        if (mx !== 0 || mz !== 0) {
+          const len = Math.hypot(mx, mz);
+          mx /= len;
+          mz /= len;
+          player.position.x = Math.max(-24, Math.min(24, player.position.x + mx * speed * dt));
+          player.position.z = Math.max(-20, Math.min(10, player.position.z + mz * speed * dt));
+          player.rotation.y = Math.atan2(mx, mz);
+          bodyMesh.position.y = 1.0 + Math.abs(Math.sin(elapsed * 11)) * 0.07;
+        } else {
+          bodyMesh.position.y = 1.0;
+        }
+      }
+
+      // Beacon pulse & proximity check with friendly NPC
+      const pulse = 1 + Math.sin(elapsed * 3.5) * 0.1;
+      beaconRing.scale.set(pulse, pulse, 1);
+
+      const dist = Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z);
+      if (dist < 2.2) {
+        if (!autoOpenedAtNpc && state.started && !modalOpen) {
+          autoOpenedAtNpc = true;
+          openCheckpointModal();
+        }
+      } else if (dist > 3.2) {
+        autoOpenedAtNpc = false;
+      }
+
+      if (state.guideActive) {
+        const posAttr = guideLine.geometry.getAttribute('position');
+        posAttr.setXYZ(0, player.position.x, 0.25, player.position.z);
+        posAttr.setXYZ(1, npc.position.x, 0.25, npc.position.z);
+        posAttr.needsUpdate = true;
+      }
+
+      // Smooth camera follow
+      const targetCamX = player.position.x * 0.72;
+      const targetCamY = 10.5;
+      const targetCamZ = player.position.z + 9.5;
+      camera.position.x += (targetCamX - camera.position.x) * 0.08;
+      camera.position.y += (targetCamY - camera.position.y) * 0.08;
+      camera.position.z += (targetCamZ - camera.position.z) * 0.08;
+      camera.lookAt(player.position.x * 0.6, 1.2, player.position.z - 3.5);
+
+      renderer.render(scene, camera);
+    }
+
+    // Initialize
+    buildStageScene(STAGES[0]);
+    updateHUD();
+    animate();
+  </script>
+</body>
+</html>
