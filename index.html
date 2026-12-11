@@ -3,106 +3,60 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gate to Haramain 3D — Ayham Mohammed Adyan</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Naskh+Arabic:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <title>Gate to Haramain 3D</title>
   <style>
     :root {
-      --bg-navy: #070d19;
-      --panel-bg: rgba(11, 20, 38, 0.86);
-      --panel-border: rgba(212, 175, 55, 0.28);
-      --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.16);
-      --emerald: #10b981;
-      --emerald-soft: rgba(16, 185, 129, 0.16);
-      --sky: #38bdf8;
-      --sky-soft: rgba(56, 189, 248, 0.16);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --danger: #f43f5e;
+      --bg-0: #060b14;
+      --panel: rgba(11, 19, 34, 0.9);
+      --panel-solid: #0e182c;
+      --border: #233759;
+      --text: #f4f7fc;
+      --muted: #a3b5ce;
+      --gold: #eab93b;
+      --gold-hover: #cf9e23;
+      --teal: #21b5a5;
+      --ok: #38c172;
+      --bad: #e55353;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      user-select: none;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--bg-navy);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-0);
+      color: var(--text);
     }
 
-    #canvas-container {
+    #world-container {
       position: fixed;
       inset: 0;
-      z-index: 1;
-    }
-
-    canvas {
-      display: block;
       width: 100%;
       height: 100%;
     }
 
-    /* Executive HUD */
-    #hud {
+    .hud-top {
       position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
-    }
-
-    .hud-pointer {
-      pointer-events: auto;
-    }
-
-    .top-bar {
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand-card {
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--panel-border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: var(--gold);
-      display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      pointer-events: none;
     }
 
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .stats-row {
+    .hud-group {
+      pointer-events: auto;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -110,1620 +64,947 @@
     }
 
     .pill {
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
     }
 
     .pill strong {
       color: var(--gold);
-      font-family: 'JetBrains Mono', monospace;
     }
 
-    .btn {
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      color: var(--text-main);
-      border: 1px solid var(--panel-border);
+    .hud-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 13px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
       cursor: pointer;
-      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .btn:hover {
-      transform: translateY(-1px);
+    .hud-btn:hover {
       border-color: var(--gold);
-      background: rgba(21, 35, 64, 0.94);
+      background: #15223a;
     }
 
-    .btn-gold {
-      background: linear-gradient(135deg, #e2be47, #b88b1e);
-      color: #070d19;
-      border: none;
-    }
-
-    .btn-gold:hover {
-      background: linear-gradient(135deg, #f0cf5c, #c99a28);
-      color: #070d19;
-    }
-
-    .btn-emerald {
-      background: var(--emerald-soft);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-    }
-
-    .btn-sky {
-      background: var(--sky-soft);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #7dd3fc;
-    }
-
-    /* Route Stepper */
-    .route-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .route-chip {
-      font-size: 0.72rem;
-      font-family: 'JetBrains Mono', monospace;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: var(--text-muted);
-    }
-
-    .route-chip.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .route-chip.done {
-      background: var(--emerald-soft);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-    }
-
-    /* Mission Prompt Banner */
-    .mission-box {
-      max-width: 560px;
-      background: var(--panel-bg);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--panel-border);
+    .mission-card {
+      position: fixed;
+      top: 64px;
+      left: 12px;
+      z-index: 15;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-left: 4px solid var(--gold);
-      border-radius: 14px;
-      padding: 12px 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      border-radius: 12px;
+      padding: 11px 14px;
+      backdrop-filter: blur(8px);
     }
 
     .mission-tag {
-      font-size: 0.7rem;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
       color: var(--gold);
-      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 3px;
     }
 
-    .mission-text {
-      font-size: 0.92rem;
-      font-weight: 600;
-      margin-top: 4px;
-      line-height: 1.4;
+    .mission-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 3px;
     }
 
     .mission-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    /* Bottom Controls */
-    .bottom-bar {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 46px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 6px;
-    }
-
-    .dpad button {
-      background: var(--panel-bg);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 12px;
-      color: var(--text-main);
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .dpad button:active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      transform: scale(0.96);
-    }
-
-    .dpad .empty {
-      visibility: hidden;
-    }
-
-    .action-cluster {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
     }
 
     .toast {
       position: fixed;
-      top: 86px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
+      top: 64px;
+      right: 12px;
       z-index: 25;
-      background: rgba(11, 20, 38, 0.95);
+      max-width: 340px;
+      background: var(--panel-solid);
       border: 1px solid var(--gold);
-      color: var(--text-main);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
       opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
       pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateY(0);
     }
 
-    /* Quick Intro Card */
-    #intro-overlay {
+    .hud-bottom {
       position: fixed;
-      inset: 0;
-      z-index: 30;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(7, 13, 25, 0.45);
-      backdrop-filter: blur(4px);
-    }
-
-    .intro-card {
-      width: 100%;
-      max-width: 470px;
-      background: rgba(10, 19, 36, 0.94);
-      border: 1px solid var(--panel-border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .intro-badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid var(--panel-border);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-
-    .intro-card h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.2;
-    }
-
-    .intro-card h1 span {
-      color: var(--gold);
-    }
-
-    .intro-card p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-
-    .intro-route {
-      margin-top: 14px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      font-size: 0.78rem;
-      font-family: 'JetBrains Mono', monospace;
-      color: #cbd5e1;
-    }
-
-    .intro-actions {
-      margin-top: 18px;
-      display: flex;
-      gap: 10px;
-    }
-
-    .intro-actions .btn-gold {
-      flex: 1;
-      justify-content: center;
-      padding: 12px 16px;
-      font-size: 0.92rem;
-    }
-
-    /* Modals (Checkpoint / Wallet / Memories / Summary) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(4, 9, 18, 0.72);
-      backdrop-filter: blur(6px);
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 540px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: #0b1426;
-      border: 1px solid var(--panel-border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: flex-start;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      gap: 14px;
+      pointer-events: none;
     }
 
-    .modal-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--gold);
+    .dpad {
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 6px;
     }
 
-    .modal-sub {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .close-x {
-      background: rgba(148, 163, 184, 0.12);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      color: var(--text-main);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
+    .dpad-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
+      display: grid;
+      place-items: center;
+      user-select: none;
+    }
+
+    .dpad-btn:hover,
+    .dpad-btn:active {
+      background: #1b2d4d;
+      border-color: var(--gold);
+    }
+
+    .dpad-up { grid-column: 2; grid-row: 1; }
+    .dpad-left { grid-column: 1; grid-row: 2; }
+    .dpad-down { grid-column: 2; grid-row: 2; }
+    .dpad-right { grid-column: 3; grid-row: 2; }
+
+    .actions {
+      pointer-events: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .act-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .act-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .act-btn.gold {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #111722;
       font-weight: 700;
     }
 
-    .arabic-box {
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+    .act-btn.gold:hover {
+      background: var(--gold-hover);
     }
 
-    .arabic-script {
-      font-family: 'Noto Naskh Arabic', serif;
-      font-size: 1.45rem;
-      line-height: 1.85;
-      color: #fef3c7;
-      text-align: right;
-      direction: rtl;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(4, 8, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      padding: 18px;
     }
 
-    .arabic-translit {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--sky);
-      margin-top: 6px;
+    .modal-backdrop.hidden {
+      display: none;
     }
 
-    .arabic-meaning {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-top: 4px;
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
 
-    .choices-list {
-      display: flex;
-      flex-direction: column;
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(234, 185, 59, 0.14);
+      border: 1px solid rgba(234, 185, 59, 0.35);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    h1 span { color: var(--gold); }
+
+    .copy {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .route-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #dce7f7;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .primary-cta {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      background: var(--gold);
+      color: #111722;
+      cursor: pointer;
+    }
+
+    .primary-cta:hover {
+      background: var(--gold-hover);
+    }
+
+    .choices {
+      display: grid;
       gap: 9px;
+      margin: 14px 0 10px;
     }
 
     .choice-btn {
-      width: 100%;
       text-align: left;
-      background: rgba(17, 29, 54, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: var(--text-main);
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      color: var(--text);
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
 
     .choice-btn:hover {
       border-color: var(--gold);
-      background: rgba(26, 44, 80, 0.96);
-      transform: translateX(2px);
+      background: rgba(234, 185, 59, 0.1);
     }
 
-    .feedback-box {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      line-height: 1.45;
-      display: none;
+    .feedback {
+      min-height: 20px;
+      font-size: 13px;
+      margin-bottom: 10px;
     }
 
-    .feedback-box.ok {
-      display: block;
-      background: var(--emerald-soft);
-      border: 1px solid rgba(16, 185, 129, 0.5);
-      color: #a7f3d0;
-    }
+    .feedback.ok { color: var(--ok); }
+    .feedback.bad { color: var(--bad); }
 
-    .feedback-box.retry {
-      display: block;
-      background: rgba(244, 63, 94, 0.14);
-      border: 1px solid rgba(244, 63, 94, 0.45);
-      color: #fecdd3;
-    }
-
-    .wallet-grid {
+    .log-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin: 12px 0 16px;
     }
 
-    .wallet-item {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .wallet-item.active-item {
-      border-color: rgba(16, 185, 129, 0.55);
-      background: rgba(16, 185, 129, 0.08);
-    }
-
-    .wallet-label {
-      font-size: 0.72rem;
-      font-family: 'JetBrains Mono', monospace;
-      color: var(--gold);
-      text-transform: uppercase;
-    }
-
-    .wallet-val {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .wallet-note {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .memory-card {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 10px;
-    }
-
-    .memory-visual {
-      height: 78px;
+    .log-entry {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      margin-bottom: 10px;
-      background: linear-gradient(125deg, rgba(212, 175, 55, 0.18), rgba(16, 185, 129, 0.16), rgba(56, 189, 248, 0.14));
-      border: 1px solid rgba(212, 175, 55, 0.25);
-    }
-
-    .memory-code {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .memory-badge {
-      font-size: 0.72rem;
-      font-family: 'JetBrains Mono', monospace;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-    }
-
-    @media (max-width: 640px) {
-      .dpad {
-        grid-template-columns: repeat(3, 42px);
-        grid-template-rows: repeat(2, 42px);
-      }
-      .mission-box {
-        max-width: 100%;
-      }
+      padding: 9px 12px;
+      font-size: 13px;
     }
   </style>
 </head>
 <body>
-  <div id="canvas-container"></div>
-  <div id="toast" class="toast"></div>
+  <div id="world-container"></div>
 
-  <!-- Quick Intro Screen -->
-  <div id="intro-overlay">
-    <div class="intro-card">
-      <div class="intro-badge">AYHAM MOHAMMED ADYAN • 3D EDITION</div>
+  <header class="hud-top">
+    <div class="hud-group">
+      <div class="pill"><strong>Gate to Haramain 3D</strong></div>
+      <div class="pill">Stage: <strong id="hud-stage">1 / 5</strong></div>
+    </div>
+    <div class="hud-group">
+      <div class="pill">Score: <strong id="hud-score">0</strong></div>
+      <div class="pill">Streak: <strong id="hud-streak">0x</strong></div>
+      <div class="pill">Time: <strong id="hud-time">00:00</strong></div>
+      <button type="button" class="hud-btn" id="btn-log">Memory Log</button>
+      <button type="button" class="hud-btn" id="btn-sound">Sound: ON</button>
+    </div>
+  </header>
+
+  <section class="mission-card" aria-live="polite">
+    <div class="mission-tag" id="mission-tag">DAC • WALK &amp; COLLECT</div>
+    <div class="mission-title" id="mission-title">Walk into the golden beacon and grab glowing tokens!</div>
+    <div class="mission-hint" id="mission-hint">WASD / Arrows or pad to move • Walk into the gold ring to trigger a quick challenge.</div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="hud-bottom">
+    <div class="dpad" aria-label="Move traveler">
+      <button type="button" class="dpad-btn dpad-up" data-dir="up">▲</button>
+      <button type="button" class="dpad-btn dpad-left" data-dir="left">◀</button>
+      <button type="button" class="dpad-btn dpad-down" data-dir="down">▼</button>
+      <button type="button" class="dpad-btn dpad-right" data-dir="right">▶</button>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="act-btn" id="btn-dash">Boost (Space)</button>
+      <button type="button" class="act-btn" id="btn-guide">Guide Me</button>
+      <button type="button" class="act-btn gold" id="btn-open-challenge">Checkpoint Challenge</button>
+    </div>
+  </footer>
+
+  <!-- Start Modal -->
+  <div class="modal-backdrop" id="start-modal">
+    <div class="modal-box">
+      <div class="badge">3D Interactive Edition</div>
       <h1>Gate to <span>Haramain</span> 3D</h1>
-      <p>
-        Walk through outdoor terminals, high-speed rail, and sacred landmarks with friendly guides,
-        quick Arabic practice, 500ml perfume checked-baggage care, Nusuk permit check, and your Memory Log.
+      <p class="copy">
+        Explore a 3D plaza and rail corridor, collect glowing travel tokens, walk into the golden beacon,
+        and answer quick travel/Arabic challenges across your journey.
       </p>
-      <div class="intro-route">
-        DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC
-      </div>
-      <div class="intro-actions">
-        <button id="btn-start" class="btn btn-gold">Start Journey</button>
-      </div>
+      <div class="route-box">DAC -&gt; MED -&gt; Makkah (HSR &amp; Kaaba) -&gt; KAIA -&gt; DAC</div>
+      <button type="button" class="primary-cta" id="btn-start">Start Journey</button>
     </div>
   </div>
 
-  <!-- Main HUD -->
-  <div id="hud">
-    <div class="top-bar">
-      <div class="brand-card hud-pointer">
-        <div class="brand-title">Gate to Haramain 3D</div>
-        <div class="brand-sub" id="hud-location">Dhaka Airport (DAC) • Exterior Plaza & Apron</div>
-        <div class="route-strip" id="route-strip"></div>
-      </div>
-
-      <div class="stats-row hud-pointer">
-        <div class="pill">Reps: <strong id="hud-reps">0 / 8</strong></div>
-        <div class="pill">Score: <strong id="hud-score">0</strong></div>
-        <button class="btn btn-sky" id="btn-wallet">Travel Kit</button>
-        <button class="btn btn-gold" id="btn-memories">Memory Log</button>
-        <button class="btn" id="btn-sound">Sound: ON</button>
-      </div>
-    </div>
-
-    <div class="mission-box hud-pointer">
-      <div class="mission-tag" id="mission-tag">STAGE 1 OF 4 • DHAKA (DAC)</div>
-      <div class="mission-text" id="mission-text">Walk out onto the DAC airport plaza or approach the friendly Departure Desk.</div>
-      <div class="mission-hint" id="mission-hint">Use WASD / Arrows, D-Pad, Guide Me, or Quick Rep for instant practice.</div>
-    </div>
-
-    <div class="bottom-bar">
-      <div class="dpad hud-pointer" aria-label="Movement controls">
-        <div class="empty"></div>
-        <button data-dir="up" title="Forward (W / Up)">▲</button>
-        <div class="empty"></div>
-        <button data-dir="left" title="Left (A / Left)">◀</button>
-        <button data-dir="down" title="Back (S / Down)">▼</button>
-        <button data-dir="right" title="Right (D / Right)">▶</button>
-      </div>
-
-      <div class="action-cluster hud-pointer">
-        <button class="btn btn-emerald" id="btn-quick-rep">⚡ Quick Rep</button>
-        <button class="btn btn-sky" id="btn-guide">🧭 Guide Me</button>
-        <button class="btn btn-gold" id="btn-interact">✨ Open Checkpoint</button>
-      </div>
+  <!-- Challenge Modal -->
+  <div class="modal-backdrop hidden" id="challenge-modal">
+    <div class="modal-box">
+      <div class="badge" id="ch-badge">CHECKPOINT CHALLENGE</div>
+      <h2 id="ch-question" style="font-size: 20px; line-height: 1.35;"></h2>
+      <div class="choices" id="ch-choices"></div>
+      <div class="feedback" id="ch-feedback"></div>
+      <button type="button" class="primary-cta hidden" id="btn-ch-continue">Next Stop</button>
     </div>
   </div>
 
-  <!-- Checkpoint / Rep Modal -->
-  <div id="checkpoint-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title" id="cp-title">Checkpoint</div>
-          <div class="modal-sub" id="cp-sub">Friendly Guide</div>
-        </div>
-        <button class="close-x" id="cp-close">✕</button>
-      </div>
-      <div id="cp-arabic-wrap" class="arabic-box" style="display:none;">
-        <div class="arabic-script" id="cp-ar"></div>
-        <div class="arabic-translit" id="cp-tr"></div>
-        <div class="arabic-meaning" id="cp-en"></div>
-      </div>
-      <p id="cp-prompt" style="font-size:0.92rem; line-height:1.5; margin-bottom:14px;"></p>
-      <div id="cp-choices" class="choices-list"></div>
-      <div id="cp-feedback" class="feedback-box"></div>
-      <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
-        <button class="btn btn-gold" id="cp-next" style="display:none;">Continue →</button>
-      </div>
+  <!-- Info / Log Modal -->
+  <div class="modal-backdrop hidden" id="info-modal">
+    <div class="modal-box">
+      <div class="badge" id="info-badge">GUIDE</div>
+      <h2 id="info-title" style="font-size: 21px; margin-bottom: 8px;"></h2>
+      <p class="copy" id="info-copy" style="margin-bottom: 8px;"></p>
+      <div class="log-list" id="info-list"></div>
+      <button type="button" class="primary-cta" id="btn-info-close">Back to 3D World</button>
     </div>
   </div>
 
-  <!-- Travel Kit Modal (No Bank/Payment Cards) -->
-  <div id="wallet-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title">Ayham's Travel Kit</div>
-          <div class="modal-sub">Permits, baggage care & flight readiness</div>
-        </div>
-        <button class="close-x" id="wallet-close">✕</button>
-      </div>
-      <div class="wallet-grid" id="wallet-grid"></div>
-    </div>
-  </div>
-
-  <!-- Photo & Message Memory Log Modal -->
-  <div id="memory-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title">Photo & Message Memory Log</div>
-          <div class="modal-sub">Snapshots & notes collected along DAC → MED → Makkah → KAIA → DAC</div>
-        </div>
-        <button class="close-x" id="memory-close">✕</button>
-      </div>
-      <div id="memory-list"></div>
-    </div>
-  </div>
-
-  <!-- Final Summary Modal -->
-  <div id="summary-modal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div>
-          <div class="modal-title">Journey Complete!</div>
-          <div class="modal-sub">Ayham Mohammed Adyan • Full Umrah Route</div>
-        </div>
-        <button class="close-x" id="summary-close">✕</button>
-      </div>
-      <p style="font-size:0.92rem; line-height:1.55; margin-bottom:14px;">
-        MashaAllah! You completed all 4 stages and 8 friendly travel & Arabic reps across
-        <strong>Dhaka (DAC) → Madinah (MED) → Makkah (HSR & Kaaba) → Jeddah (KAIA) → Dhaka (DAC)</strong>.
-      </p>
-      <div class="wallet-grid" style="margin-bottom:16px;">
-        <div class="wallet-item active-item">
-          <div class="wallet-label">Reps Completed</div>
-          <div class="wallet-val" id="sum-reps">8 / 8</div>
-          <div class="wallet-note">All airport, HSR, Nusuk & Arabic reps</div>
-        </div>
-        <div class="wallet-item active-item">
-          <div class="wallet-label">Journey Score</div>
-          <div class="wallet-val" id="sum-score">800</div>
-          <div class="wallet-note">Friendly & smooth navigation</div>
-        </div>
-      </div>
-      <div style="display:flex; gap:10px; justify-content:flex-end;">
-        <button class="btn btn-sky" id="sum-open-memories">View Memory Log</button>
-        <button class="btn btn-gold" id="sum-replay">Play Again</button>
-      </div>
-    </div>
-  </div>
-
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
-    // Sound FX using Web Audio API (no external audio files needed)
-    class SoundEngine {
-      constructor() {
-        this.enabled = true;
-        this.ctx = null;
-      }
-      ensure() {
-        if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new Ctx();
-        }
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
-        }
-      }
-      playTone(freq = 520, duration = 0.14, type = 'sine', gainVal = 0.08) {
-        if (!this.enabled) return;
-        this.ensure();
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-        gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + duration);
-      }
-      success() {
-        this.playTone(587.33, 0.12, 'triangle', 0.09);
-        setTimeout(() => this.playTone(880, 0.18, 'triangle', 0.09), 90);
-      }
-      step() {
-        this.playTone(340, 0.05, 'sine', 0.03);
-      }
-      chime() {
-        this.playTone(659.25, 0.14, 'sine', 0.07);
-      }
-    }
+    (function () {
+      "use strict";
 
-    const sound = new SoundEngine();
-
-    // Route & 8 Friendly Reps across DAC -> MED -> Makkah (HSR & Kaaba) -> KAIA -> DAC
-    const STAGES = [
-      {
-        id: 0,
-        code: 'DAC',
-        chip: '1. Dhaka (DAC)',
-        name: 'Hazrat Shahjalal Int. Airport (DAC)',
-        subtitle: 'Exterior Plaza, Apron & Departure Desk',
-        skyColor: 0x0b1d3a,
-        groundColor: 0x1e293b,
-        accentColor: 0x38bdf8,
-        landmarkType: 'airport_dac',
-        guidePos: { x: 0, z: -6 },
-        guideLabel: 'Tariq (Friendly Airport Helper)',
-        missionText: 'Explore the outdoor DAC plaza & runway apron, or walk to Tariq at the Departure Desk.',
-        missionHint: 'Tip: Walk to the glowing golden ring or tap Quick Rep anytime.',
-        reps: [
-          {
-            id: 'dac-1',
-            tag: 'REP 1 • DEPARTURE & GREETING',
-            title: 'Warm Welcome at Dhaka (DAC)',
-            speaker: 'Tariq — Friendly Departure Helper',
-            prompt: 'Tariq smiles warmly: "Assalamu Alaikum, Ayham! Ready for your flight from Dhaka to Madinah? How are you feeling today?"',
-            arabic: null,
-            choices: [
-              {
-                label: 'Wa Alaikum Assalam, Tariq! Excited and ready for Madinah.',
-                correct: true,
-                feedback: 'Tariq beams: "MashAllah! Take a look around the bright DAC plaza and apron—smooth travels ahead!"',
-                memory: {
-                  id: 'mem-dac',
-                  stage: 'DAC • Dhaka',
-                  title: 'Morning Departure at Dhaka (DAC)',
-                  note: 'Warm send-off on the DAC outdoor plaza with clear skies toward Madinah.',
-                  tag: 'DEPARTURE SNAPSHOT'
-                }
-              },
-              {
-                label: 'Ignore Tariq and walk away without replying.',
-                correct: false,
-                feedback: 'Tariq waves kindly—try a warm greeting back so we can check your departure steps!'
-              }
-            ]
-          },
-          {
-            id: 'dac-2',
-            tag: 'REP 2 • 500ML PERFUME & LUGGAGE',
-            title: 'Packing Two 500ml Perfume Bottles',
-            speaker: 'Tariq — Friendly Baggage Guide',
-            prompt: 'Tariq checks your bag gently: "You have two 500ml perfume bottles. Where should they go for safe air travel?"',
-            arabic: null,
-            choices: [
-              {
-                label: 'Pack both 500ml bottles safely padded inside checked luggage.',
-                correct: true,
-                feedback: 'Tariq nods happily: "Spot on! Checked baggage keeps your 500ml perfumes safe and hassle-free."',
-                kitUpdate: { perfume: '2 × 500ml Packed Safely in Checked Bag' }
-              },
-              {
-                label: 'Carry both large 500ml bottles loose in cabin carry-on.',
-                correct: false,
-                feedback: 'Friendly tip: Large 500ml liquids belong securely packed in checked luggage rather than loose cabin carry-on.'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 1,
-        code: 'MED',
-        chip: '2. Madinah (MED)',
-        name: 'Prince Mohammad Bin Abdulaziz Int. Airport (MED)',
-        subtitle: 'Outdoor Arrival Plaza, Terminal & Shuttle Gate',
-        skyColor: 0x0c2438,
-        groundColor: 0x263244,
-        accentColor: 0x10b981,
-        landmarkType: 'airport_med',
-        guidePos: { x: 4, z: -5 },
-        guideLabel: 'Salman (Friendly Madinah Host)',
-        missionText: 'Walk across the sunny Madinah (MED) exterior plaza & aircraft apron, or meet Salman.',
-        missionHint: 'Practice your first friendly Arabic travel phrase at MED!',
-        reps: [
-          {
-            id: 'med-1',
-            tag: 'REP 3 • ARABIC DOCUMENT CHECK',
-            title: 'Boarding Pass & Passport in Arabic',
-            speaker: 'Salman — Friendly Terminal Host (MED)',
-            prompt: 'Salman greets you with a kind smile and asks politely for your travel papers in Arabic:',
-            arabic: {
-              ar: 'بِطَاقَةُ الصُّعُودِ وَجَوَازُ السَّفَرِ مِنْ فَضْلِكَ',
-              tr: 'Bitaqat al-su'ud wa jawaz al-safar min fadlik',
-              en: 'Boarding pass and passport, please.'
-            },
-            choices: [
-              {
-                label: 'Hand over your passport and boarding pass with a smile: "Tafaddal, thank you!"',
-                correct: true,
-                feedback: 'Salman smiles warmly: "Ahlan wa sahlan, Ayham! Welcome to peaceful Madinah."',
-                kitUpdate: { docs: 'Passport & Boarding Pass Verified' },
-                memory: {
-                  id: 'mem-med',
-                  stage: 'MED • Madinah',
-                  title: 'Arrival Breeze at Madinah (MED)',
-                  note: 'Stepped outside MED terminal with friendly greetings and calm desert light.',
-                  tag: 'MADINAH MESSAGE'
-                }
-              },
-              {
-                label: 'Walk past the desk without showing your documents.',
-                correct: false,
-                feedback: 'Salman chuckles kindly: "Just hand over your passport and boarding pass first, my friend!"'
-              }
-            ]
-          },
-          {
-            id: 'med-2',
-            tag: 'REP 4 • MADINAH TO HARAMAIN RAIL',
-            title: 'Heading Toward Makkah & HSR',
-            speaker: 'Salman — Friendly Transit Helper',
-            prompt: 'Salman points toward the sleek rail link: "Ready for the next leg toward Makkah and the Haramain High-Speed Rail?"',
-            arabic: null,
-            choices: [
-              {
-                label: 'Yes! Let us head to Makkah and the Haramain HSR Station.',
-                correct: true,
-                feedback: 'Salman waves cheerfully: "May your journey to Makkah be easy and blessed!"'
-              },
-              {
-                label: 'Stay forever on the runway without boarding.',
-                correct: false,
-                feedback: 'Let us keep moving smoothly toward Makkah and the Haramain High-Speed Rail Station!'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 2,
-        code: 'MKH',
-        chip: '3. Makkah (HSR & Kaaba)',
-        name: 'Makkah • Haramain HSR Station & Sacred Kaaba',
-        subtitle: 'High-Speed Rail Platform, Nusuk Check & Kaaba Courtyard',
-        skyColor: 0x0f1a2e,
-        groundColor: 0x333846,
-        accentColor: 0xd4af37,
-        landmarkType: 'makkah_hsr_kaaba',
-        guidePos: { x: -4, z: -6 },
-        guideLabel: 'Bilal (Friendly HSR & Nusuk Guide)',
-        missionText: 'Explore the 3D Haramain HSR Station & Kaaba courtyard, or visit Bilal at the checkpoint.',
-        missionHint: 'Both the HSR station and the Kaaba landmark are right here in the Makkah scene!',
-        reps: [
-          {
-            id: 'mkh-1',
-            tag: 'REP 5 • NUSUK PERMIT & HSR TICKET',
-            title: 'Nusuk App & Haramain High-Speed Rail',
-            speaker: 'Bilal — Friendly Station Guide',
-            prompt: 'Bilal welcomes you at the Haramain HSR concourse: "Please show your Nusuk app permit and HSR rail ticket so we can board smoothly."',
-            arabic: null,
-            choices: [
-              {
-                label: 'Open the Nusuk app QR permit & HSR e-ticket for a quick scan.',
-                correct: true,
-                feedback: 'Bilal smiles: "Verified! The Haramain train and sacred courtyard are right ahead."',
-                kitUpdate: { nusuk: 'Nusuk Permit & HSR Ticket Active' }
-              },
-              {
-                label: 'Skip the Nusuk permit check completely.',
-                correct: false,
-                feedback: 'Bilal gently reminds you: "A quick Nusuk check keeps everything smooth and organized!"'
-              }
-            ]
-          },
-          {
-            id: 'mkh-2',
-            tag: 'REP 6 • KAABA COURTYARD REFLECTION',
-            title: 'At the Sacred Kaaba Landmark',
-            speaker: 'Bilal — Friendly Makkah Companion',
-            prompt: 'Standing before the 3D Kaaba and HSR plaza, Bilal asks softly: "What would you like to save in your Memory Log from Makkah?"',
-            arabic: null,
-            choices: [
-              {
-                label: 'Save a peaceful snapshot & heartfelt dua note in the Memory Log.',
-                correct: true,
-                feedback: 'Bilal nods warmly: "Saved to your Memory Log! Every moment remembered with gratitude."',
-                memory: {
-                  id: 'mem-mkh',
-                  stage: 'MKH • Makkah',
-                  title: 'Haramain HSR & Kaaba Courtyard',
-                  note: 'High-speed rail convenience paired with serenity by the Kaaba landmark.',
-                  tag: 'MAKKAH MEMORY'
-                }
-              },
-              {
-                label: 'Leave without saving any memory note.',
-                correct: false,
-                feedback: 'Saving a short memory note helps you remember this stage later—give it a tap!'
-              }
-            ]
-          }
-        ]
-      },
-      {
-        id: 3,
-        code: 'KAIA→DAC',
-        chip: '4. Jeddah (KAIA) → Dhaka (DAC)',
-        name: 'Jeddah Airport (KAIA) Return to Dhaka (DAC)',
-        subtitle: 'Outdoor Terminal Apron, Delay Voucher & Dhaka Arrival',
-        skyColor: 0x09182e,
-        groundColor: 0x1e2b3d,
-        accentColor: 0x38bdf8,
-        landmarkType: 'kaia_to_dac',
-        guidePos: { x: 0, z: -5 },
-        guideLabel: 'Nadia (Friendly Flight & Return Coordinator)',
-        missionText: 'Walk the Jeddah (KAIA) exterior terminal & apron, handle the flight delay in Arabic, and return to DAC.',
-        missionHint: 'Finish both return reps to complete your full journey back to Dhaka!',
-        reps: [
-          {
-            id: 'kaia-1',
-            tag: 'REP 7 • DELAY & ARABIC FOOD VOUCHER',
-            title: '4-Hour Takeoff Delay in Arabic',
-            speaker: 'Nadia — Friendly Airline Coordinator (KAIA)',
-            prompt: 'Nadia gives a kind update: "Takeoff is delayed by 4 hours. How do you ask for a food voucher in Arabic?"',
-            arabic: {
-              ar: 'بِسَبَبِ هَذَا التَّأْخِيرِ، هَلْ يُمْكِنُنِي الْحُصُولُ عَلَى قَسِيمَةِ طَعَامٍ؟',
-              tr: 'Bisabab hadha al-ta'khir, hal yumkinuni al-husul 'ala qasimat ta'am?',
-              en: 'Because of this delay, can I get a food voucher?'
-            },
-            choices: [
-              {
-                label: 'Ask politely in Arabic: "Bisabab hadha al-ta'khir, hal yumkinuni al-husul 'ala qasimat ta'am?"',
-                correct: true,
-                feedback: 'Nadia smiles brightly: "Of course, Ayham! Here is your meal voucher—enjoy a comfortable break."',
-                kitUpdate: { voucher: 'Meal Voucher Issued (4h Delay)' }
-              },
-              {
-                label: 'Complain loudly without asking for the voucher.',
-                correct: false,
-                feedback: 'Nadia stays calm and kind: "Try asking politely for the food voucher so I can hand it right over!"'
-              }
-            ]
-          },
-          {
-            id: 'kaia-2',
-            tag: 'REP 8 • RETURN FLIGHT TO DHAKA (DAC)',
-            title: 'Safe Landing Back at Dhaka (DAC)',
-            speaker: 'Nadia — Friendly Return Host',
-            prompt: 'Nadia waves as your flight touches down smoothly back at Dhaka (DAC): "Ready to log your safe return home?"',
-            arabic: null,
-            choices: [
-              {
-                label: 'Yes! Log safe arrival at Dhaka (DAC) and view the journey summary.',
-                correct: true,
-                feedback: 'Nadia smiles: "Alhamdulillah! Welcome back home to Dhaka, Ayham!"',
-                memory: {
-                  id: 'mem-dac-return',
-                  stage: 'DAC • Return',
-                  title: 'Safe Return to Dhaka (DAC)',
-                  note: 'Completed the full DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC route.',
-                  tag: 'RETURN LOG'
-                }
-              },
-              {
-                label: 'Stay in Jeddah and miss the return log.',
-                correct: false,
-                feedback: 'Let us complete the return log back to Dhaka (DAC)!'
-              }
-            ]
-          }
-        ]
-      }
-    ];
-
-    // Game State
-    const state = {
-      started: false,
-      stageIndex: 0,
-      repIndexInStage: 0,
-      completedReps: new Set(),
-      score: 0,
-      kit: {
-        perfume: 'Two 500ml Bottles (Ready to Pack)',
-        docs: 'Passport & Boarding Pass Ready',
-        nusuk: 'Nusuk Permit Pending Check',
-        voucher: 'Not Needed Yet'
-      },
-      memories: [
+      const STAGES = [
         {
-          id: 'mem-start',
-          stage: 'JOURNEY LOG',
-          title: 'Ayham Mohammed Adyan — Route Ready',
-          note: 'DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC simulator initialized.',
-          tag: 'START NOTE'
-        }
-      ],
-      guideActive: false
-    };
-
-    // Toast Helper
-    let toastTimer = null;
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    // Three.js Scene Setup
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1d3a);
-    scene.fog = new THREE.FogExp2(0x0b1d3a, 0.011);
-
-    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
-    camera.position.set(0, 11, 15);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    container.appendChild(renderer.domElement);
-
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.05);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    dirLight.position.set(16, 26, 14);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
-    scene.add(dirLight);
-
-    // Dynamic Environment Group
-    const envGroup = new THREE.Group();
-    scene.add(envGroup);
-
-    // Player Avatar (Ayham)
-    const player = new THREE.Group();
-    const bodyMesh = new THREE.Mesh(
-      new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.9, 6, 12) : new THREE.CylinderGeometry(0.42, 0.48, 1.5, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 })
-    );
-    bodyMesh.position.y = 1.0;
-    bodyMesh.castShadow = true;
-    player.add(bodyMesh);
-
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 18, 18),
-      new THREE.MeshStandardMaterial({ color: 0xeab68c, roughness: 0.6 })
-    );
-    headMesh.position.y = 2.0;
-    headMesh.castShadow = true;
-    player.add(headMesh);
-
-    const ringMesh = new THREE.Mesh(
-      new THREE.RingGeometry(0.62, 0.78, 28),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
-    );
-    ringMesh.rotation.x = -Math.PI / 2;
-    ringMesh.position.y = 0.04;
-    player.add(ringMesh);
-
-    player.position.set(0, 0, 5);
-    scene.add(player);
-
-    // Friendly NPC Guide
-    const npc = new THREE.Group();
-    const npcBody = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.42, 0.5, 1.55, 16),
-      new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4 })
-    );
-    npcBody.position.y = 0.95;
-    npcBody.castShadow = true;
-    npc.add(npcBody);
-
-    const npcHead = new THREE.Mesh(
-      new THREE.SphereGeometry(0.35, 18, 18),
-      new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.6 })
-    );
-    npcHead.position.y = 1.95;
-    npcHead.castShadow = true;
-    npc.add(npcHead);
-
-    const beaconRing = new THREE.Mesh(
-      new THREE.RingGeometry(1.15, 1.45, 32),
-      new THREE.MeshBasicMaterial({ color: 0xd4af37, side: THREE.DoubleSide })
-    );
-    beaconRing.rotation.x = -Math.PI / 2;
-    beaconRing.position.y = 0.05;
-    npc.add(beaconRing);
-
-    scene.add(npc);
-
-    // Guide Line to NPC
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0, 0.2, 0),
-      new THREE.Vector3(0, 0.2, -5)
-    ]);
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x38bdf8 });
-    const guideLine = new THREE.Line(lineGeo, lineMat);
-    guideLine.visible = false;
-    scene.add(guideLine);
-
-    function addPlane(w, d, color, x, y, z) {
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, d),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0.08 })
-      );
-      m.rotation.x = -Math.PI / 2;
-      m.position.set(x, y, z);
-      m.receiveShadow = true;
-      envGroup.add(m);
-      return m;
-    }
-
-    function addBox(w, h, d, color, x, y, z, emissive = 0x000000) {
-      const m = new THREE.Mesh(
-        new THREE.BoxGeometry(w, h, d),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.15, emissive, emissiveIntensity: emissive ? 0.2 : 0 })
-      );
-      m.position.set(x, y, z);
-      m.castShadow = true;
-      m.receiveShadow = true;
-      envGroup.add(m);
-      return m;
-    }
-
-    function addAirplane(x, z, rotY = 0, accent = 0x38bdf8) {
-      const plane = new THREE.Group();
-      const fuselage = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.75, 0.75, 9.5, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
-      );
-      fuselage.rotation.x = Math.PI / 2;
-      fuselage.position.y = 1.6;
-      fuselage.castShadow = true;
-      plane.add(fuselage);
-
-      const stripe = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.77, 0.77, 9.5, 16),
-        new THREE.MeshStandardMaterial({ color: accent, roughness: 0.35 })
-      );
-      stripe.rotation.x = Math.PI / 2;
-      stripe.scale.set(1.01, 1.01, 0.25);
-      stripe.position.y = 1.6;
-      plane.add(stripe);
-
-      const wing = new THREE.Mesh(
-        new THREE.BoxGeometry(11.5, 0.18, 2.2),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 })
-      );
-      wing.position.set(0, 1.55, 0.2);
-      wing.castShadow = true;
-      plane.add(wing);
-
-      const tail = new THREE.Mesh(
-        new THREE.BoxGeometry(0.22, 2.5, 1.8),
-        new THREE.MeshStandardMaterial({ color: accent, roughness: 0.35 })
-      );
-      tail.position.set(0, 2.5, -4.1);
-      tail.rotation.x = -0.25;
-      plane.add(tail);
-
-      plane.position.set(x, 0, z);
-      plane.rotation.y = rotY;
-      envGroup.add(plane);
-    }
-
-    function addLampPost(x, z) {
-      addBox(0.16, 4.5, 0.16, 0x64748b, x, 2.25, z);
-      addBox(0.55, 0.18, 0.3, 0xfef08a, x, 4.55, z, 0xfacc15);
-    }
-
-    function buildAirportExterior(accentColor) {
-      // Wide outdoor apron & plaza
-      addPlane(95, 95, 0x1e293b, 0, 0, -6);
-      // Terminal plaza walkway
-      addPlane(18, 34, 0x334155, 0, 0.015, 2);
-      // Runway strip outside
-      addPlane(70, 7, 0x0f172a, 0, 0.02, -22);
-      for (let rx = -28; rx <= 28; rx += 7) {
-        addPlane(3.2, 0.45, 0xf8fafc, rx, 0.03, -22);
-      }
-      // Terminal exterior facade & glass canopy
-      addBox(28, 6.5, 5.5, 0x1e3a5f, 0, 3.25, 13);
-      addBox(24, 0.35, 3.8, accentColor, 0, 4.2, 9.8);
-      // Control tower outside
-      addBox(2.2, 11, 2.2, 0x475569, -18, 5.5, -14);
-      addBox(3.8, 1.8, 3.8, 0x7dd3fc, -18, 11.5, -14, 0x38bdf8);
-      // Parked 3D aircraft on apron
-      addAirplane(-12, -13, 0.25, accentColor);
-      addAirplane(14, -14, -0.2, accentColor);
-      // Exterior plaza lamps
-      [[-7, 6], [7, 6], [-7, -2], [7, -2]].forEach(([lx, lz]) => addLampPost(lx, lz));
-    }
-
-    function buildMakkahHsrAndKaaba() {
-      // Sacred plaza & HSR station concourse
-      addPlane(95, 95, 0x2a2d36, 0, 0, -6);
-      addPlane(24, 24, 0xe2e8f0, 0, 0.015, -7);
-
-      // 3D Kaaba Landmark with Gold Kiswah Band
-      const kaabaGroup = new THREE.Group();
-      const cube = new THREE.Mesh(
-        new THREE.BoxGeometry(5.6, 5.8, 5.6),
-        new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.55, metalness: 0.1 })
-      );
-      cube.position.y = 2.9;
-      cube.castShadow = true;
-      kaabaGroup.add(cube);
-
-      const goldBand = new THREE.Mesh(
-        new THREE.BoxGeometry(5.74, 0.55, 5.74),
-        new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.25, metalness: 0.75, emissive: 0xd4af37, emissiveIntensity: 0.15 })
-      );
-      goldBand.position.y = 4.25;
-      kaabaGroup.add(goldBand);
-
-      kaabaGroup.position.set(8.5, 0, -10);
-      envGroup.add(kaabaGroup);
-
-      // Haramain High-Speed Rail (HSR) Station & Sleek Train
-      addBox(15, 5.2, 5.5, 0xf1f5f9, -11, 2.6, 5);
-      addBox(16, 0.45, 6.2, 0xd4af37, -11, 5.3, 5);
-      // HSR Rail tracks & train
-      addPlane(42, 2.2, 0x475569, 0, 0.02, 11.5);
-      addBox(14, 1.9, 1.6, 0xf8fafc, -2, 1.05, 11.5);
-      addBox(14.2, 0.35, 1.65, 0x10b981, -2, 1.35, 11.5);
-
-      [[-6, 1], [6, 1], [-6, -7], [6, -7]].forEach(([lx, lz]) => addLampPost(lx, lz));
-    }
-
-    function buildStageScene(stage) {
-      while (envGroup.children.length > 0) {
-        envGroup.remove(envGroup.children[0]);
-      }
-      scene.background = new THREE.Color(stage.skyColor);
-      scene.fog = new THREE.FogExp2(stage.skyColor, 0.011);
-
-      if (stage.landmarkType === 'makkah_hsr_kaaba') {
-        buildMakkahHsrAndKaaba();
-      } else {
-        buildAirportExterior(stage.accentColor);
-      }
-
-      player.position.set(0, 0, 5);
-      npc.position.set(stage.guidePos.x, 0, stage.guidePos.z);
-      beaconRing.material.color.setHex(stage.accentColor);
-      ringMesh.material.color.setHex(stage.accentColor);
-    }
-
-    // Current Rep Resolver
-    function getCurrentRep() {
-      const stage = STAGES[state.stageIndex];
-      return stage.reps[state.repIndexInStage] || stage.reps[0];
-    }
-
-    // HUD & Route Strip Update
-    function updateHUD() {
-      const stage = STAGES[state.stageIndex];
-      document.getElementById('hud-location').textContent = `${stage.name} • ${stage.subtitle}`;
-      document.getElementById('hud-reps').textContent = `${state.completedReps.size} / 8`;
-      document.getElementById('hud-score').textContent = String(state.score);
-
-      const strip = document.getElementById('route-strip');
-      strip.innerHTML = '';
-      STAGES.forEach((st, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'route-chip';
-        const allStageDone = st.reps.every((r) => state.completedReps.has(r.id));
-        if (allStageDone) chip.classList.add('done');
-        else if (idx === state.stageIndex) chip.classList.add('active');
-        chip.textContent = st.chip;
-        strip.appendChild(chip);
-      });
-
-      const rep = getCurrentRep();
-      document.getElementById('mission-tag').textContent = `STAGE ${stage.id + 1} OF 4 • ${rep.tag}`;
-      document.getElementById('mission-text').textContent = stage.missionText;
-      document.getElementById('mission-hint').textContent = `Next friendly rep: ${rep.title} (${stage.guideLabel})`;
-    }
-
-    // Checkpoint / Rep Modal Logic
-    let activeRepForModal = null;
-    let repAlreadyCounted = false;
-
-    function openCheckpointModal(customRep = null) {
-      const rep = customRep || getCurrentRep();
-      activeRepForModal = rep;
-      repAlreadyCounted = state.completedReps.has(rep.id);
-
-      document.getElementById('cp-title').textContent = rep.title;
-      document.getElementById('cp-sub').textContent = rep.speaker;
-      document.getElementById('cp-prompt').textContent = rep.prompt;
-
-      const arWrap = document.getElementById('cp-arabic-wrap');
-      if (rep.arabic) {
-        arWrap.style.display = 'block';
-        document.getElementById('cp-ar').textContent = rep.arabic.ar;
-        document.getElementById('cp-tr').textContent = rep.arabic.tr;
-        document.getElementById('cp-en').textContent = `"${rep.arabic.en}"`;
-      } else {
-        arWrap.style.display = 'none';
-      }
-
-      const fb = document.getElementById('cp-feedback');
-      fb.className = 'feedback-box';
-      fb.textContent = '';
-
-      const nextBtn = document.getElementById('cp-next');
-      nextBtn.style.display = 'none';
-
-      const choicesEl = document.getElementById('cp-choices');
-      choicesEl.innerHTML = '';
-
-      rep.choices.forEach((choice) => {
-        const btn = document.createElement('button');
-        btn.className = 'choice-btn';
-        btn.textContent = choice.label;
-        btn.addEventListener('click', () => {
-          if (choice.correct) {
-            sound.success();
-            fb.className = 'feedback-box ok';
-            fb.textContent = choice.feedback;
-            nextBtn.style.display = 'inline-flex';
-
-            if (!repAlreadyCounted) {
-              repAlreadyCounted = true;
-              state.completedReps.add(rep.id);
-              state.score += 100;
-            }
-            if (choice.kitUpdate) {
-              Object.assign(state.kit, choice.kitUpdate);
-            }
-            if (choice.memory && !state.memories.some((m) => m.id === choice.memory.id)) {
-              state.memories.unshift(choice.memory);
-            }
-            updateHUD();
-          } else {
-            sound.playTone(250, 0.16, 'sawtooth', 0.06);
-            fb.className = 'feedback-box retry';
-            fb.textContent = choice.feedback;
-          }
-        });
-        choicesEl.appendChild(btn);
-      });
-
-      document.getElementById('checkpoint-modal').classList.add('open');
-    }
-
-    function advanceAfterRep() {
-      document.getElementById('checkpoint-modal').classList.remove('open');
-      state.guideActive = false;
-      guideLine.visible = false;
-
-      if (state.completedReps.size >= 8) {
-        openSummaryModal();
-        return;
-      }
-
-      const stage = STAGES[state.stageIndex];
-      if (state.repIndexInStage + 1 < stage.reps.length) {
-        state.repIndexInStage += 1;
-        updateHUD();
-        showToast(`Next rep ready: ${getCurrentRep().title}`);
-      } else if (state.stageIndex + 1 < STAGES.length) {
-        state.stageIndex += 1;
-        state.repIndexInStage = 0;
-        buildStageScene(STAGES[state.stageIndex]);
-        updateHUD();
-        showToast(`Arrived at ${STAGES[state.stageIndex].chip}!`);
-      } else {
-        openSummaryModal();
-      }
-    }
-
-    // Travel Kit, Memory Log & Summary Modals
-    function openWalletModal() {
-      const grid = document.getElementById('wallet-grid');
-      grid.innerHTML = '';
-      const items = [
-        { label: 'Perfume Baggage Care', val: state.kit.perfume, note: 'Checked bag rule for 500ml bottles', active: state.kit.perfume.includes('Packed') },
-        { label: 'Travel Documents', val: state.kit.docs, note: 'Passport & boarding pass check', active: state.kit.docs.includes('Verified') },
-        { label: 'Nusuk & HSR Status', val: state.kit.nusuk, note: 'Makkah HSR & permit readiness', active: state.kit.nusuk.includes('Active') },
-        { label: 'Flight Delay Care', val: state.kit.voucher, note: 'Arabic food voucher request', active: state.kit.voucher.includes('Issued') }
-      ];
-      items.forEach((it) => {
-        const div = document.createElement('div');
-        div.className = `wallet-item ${it.active ? 'active-item' : ''}`;
-        div.innerHTML = `<div class="wallet-label">${it.label}</div><div class="wallet-val">${it.val}</div><div class="wallet-note">${it.note}</div>`;
-        grid.appendChild(div);
-      });
-      document.getElementById('wallet-modal').classList.add('open');
-    }
-
-    function openMemoryModal() {
-      const list = document.getElementById('memory-list');
-      list.innerHTML = '';
-      state.memories.forEach((m) => {
-        const card = document.createElement('div');
-        card.className = 'memory-card';
-        card.innerHTML = `
-          <div class="memory-visual">
-            <span class="memory-code">${m.stage}</span>
-            <span class="memory-badge">${m.tag}</span>
-          </div>
-          <div style="font-weight:700; font-size:0.96rem; margin-bottom:4px;">${m.title}</div>
-          <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.45;">${m.note}</div>
-        `;
-        list.appendChild(card);
-      });
-      document.getElementById('memory-modal').classList.add('open');
-    }
-
-    function openSummaryModal() {
-      sound.success();
-      document.getElementById('sum-reps').textContent = `${state.completedReps.size} / 8`;
-      document.getElementById('sum-score').textContent = String(state.score);
-      document.getElementById('summary-modal').classList.add('open');
-    }
-
-    function resetJourney() {
-      state.stageIndex = 0;
-      state.repIndexInStage = 0;
-      state.completedReps.clear();
-      state.score = 0;
-      state.guideActive = false;
-      guideLine.visible = false;
-      state.kit = {
-        perfume: 'Two 500ml Bottles (Ready to Pack)',
-        docs: 'Passport & Boarding Pass Ready',
-        nusuk: 'Nusuk Permit Pending Check',
-        voucher: 'Not Needed Yet'
-      };
-      state.memories = [
+          code: "DAC",
+          name: "Dhaka Airport (DAC)",
+          hint: "Grab the glowing tokens and step into the gold ring for your departure check.",
+          question: "Before checking baggage at DAC, how should you pack a 500ml bottle of attar/perfume?",
+          options: [
+            "Pack it securely inside checked luggage following airline liquid rules",
+            "Carry an unsealed large bottle loose in your coat pocket",
+            "Leave your boarding pass behind at the gate"
+          ],
+          correctIndex: 0,
+          arabic: "بِسْمِ اللَّهِ مَجْرَاهَا وَمُرْسَاهَا (Bismillahi majraha wa mursaha)",
+          note: "Tip: Secure liquids & perfumes in checked baggage and keep documents handy."
+        },
         {
-          id: 'mem-start',
-          stage: 'JOURNEY LOG',
-          title: 'Ayham Mohammed Adyan — Route Ready',
-          note: 'DAC → MED → Makkah (HSR & Kaaba) → KAIA → DAC simulator initialized.',
-          tag: 'START NOTE'
+          code: "MED",
+          name: "Madinah (MED)",
+          hint: "Navigate the 3D courtyard toward the beacon and confirm your visit steps.",
+          question: "What helps keep your visit to Masjid an-Nabawi smooth and stress-free?",
+          options: [
+            "Checking your Nusuk permit time slot and arriving calm & early",
+            "Ignoring signage and blocking narrow walkways",
+            "Rushing without checking your group meeting point"
+          ],
+          correctIndex: 0,
+          arabic: "السَّلَامُ عَلَيْكُمْ يَا رَسُولَ اللَّهِ",
+          note: "Tip: Verify your Nusuk booking window and keep a calm pace."
+        },
+        {
+          code: "MAKKAH (HSR)",
+          name: "Haramain High-Speed Rail to Makkah",
+          hint: "Watch the moving rail line in the scene and reach the golden checkpoint!",
+          question: "Which phrase expresses readiness and response on the way to Makkah?",
+          options: [
+            "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ (Labbayk Allahumma labbayk)",
+            "شُكْرًا جَزِيلًا (Shukran jazilan)",
+            "مَعَ السَّلَامَةِ (Ma'a as-salamah)"
+          ],
+          correctIndex: 0,
+          arabic: "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ",
+          note: "Tip: Keep luggage stowed neatly on the Haramain High-Speed Rail."
+        },
+        {
+          code: "KAABA",
+          name: "Makkah Sacred Precinct",
+          hint: "Collect the remaining tokens and complete the Makkah checkpoint challenge.",
+          question: "What is a great habit once you finish a major milestone on your trip?",
+          options: [
+            "Log your key moments and reflections in your Memory Log",
+            "Delete all notes and forget your return train time",
+            "Wander away from your family/group without telling anyone"
+          ],
+          correctIndex: 0,
+          arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً",
+          note: "Tip: Save milestones in your Memory Log as you go."
+        },
+        {
+          code: "KAIA -> DAC",
+          name: "Return via Jeddah (KAIA) to Dhaka (DAC)",
+          hint: "Final stretch! Reach the beacon to complete the full Haramain circuit.",
+          question: "How should you plan your return leg from Jeddah (KAIA) back to Dhaka (DAC)?",
+          options: [
+            "Allow plenty of buffer time for airport transfer, check-in, and security",
+            "Leave for the airport right when boarding is closing",
+            "Forget to recheck terminal and flight details"
+          ],
+          correctIndex: 0,
+          arabic: "الْحَمْدُ لِلَّهِ الَّذِي هَدَانَا لِهَٰذَا",
+          note: "Tip: Build extra buffer time before international departures."
         }
       ];
-      document.getElementById('summary-modal').classList.remove('open');
-      buildStageScene(STAGES[0]);
-      updateHUD();
-      showToast('Fresh journey started at Dhaka (DAC)!');
-    }
 
-    // Movement Input (Keyboard + D-Pad)
-    const keys = { up: false, down: false, left: false, right: false };
-
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keys.up = true;
-      if (k === 's' || e.key === 'ArrowDown') keys.down = true;
-      if (k === 'a' || e.key === 'ArrowLeft') keys.left = true;
-      if (k === 'd' || e.key === 'ArrowRight') keys.right = true;
-      if (k === 'e' || k === 'enter') {
-        if (state.started && !document.querySelector('.modal-backdrop.open')) {
-          openCheckpointModal();
+      // Web Audio sound effects (no external audio files needed)
+      let audioCtx = null;
+      function playTone(freq, duration, type) {
+        if (!game.soundOn) {
+          return;
+        }
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) {
+            return;
+          }
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {
+          // Ignore audio errors if blocked
         }
       }
-    });
 
-    window.addEventListener('keyup', (e) => {
-      const k = e.key.toLowerCase();
-      if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
-      if (k === 's' || e.key === 'ArrowDown') keys.down = false;
-      if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
-      if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
-    });
-
-    document.querySelectorAll('.dpad button[data-dir]').forEach((btn) => {
-      const dir = btn.dataset.dir;
-      const press = (ev) => {
-        ev.preventDefault();
-        sound.ensure();
-        keys[dir] = true;
+      const game = {
+        started: false,
+        stageIdx: 0,
+        score: 0,
+        streak: 0,
+        seconds: 0,
+        soundOn: true,
+        boostUntil: 0,
+        challengeTriggeredForStage: false,
+        keys: { up: false, down: false, left: false, right: false },
+        log: ["Started Gate to Haramain 3D: DAC -> MED -> Makkah -> KAIA -> DAC"]
       };
-      const release = () => {
-        keys[dir] = false;
-      };
-      btn.addEventListener('pointerdown', press);
-      btn.addEventListener('pointerup', release);
-      btn.addEventListener('pointerleave', release);
-      btn.addEventListener('pointercancel', release);
-    });
 
-    // UI Button Listeners
-    document.getElementById('btn-start').addEventListener('click', () => {
-      sound.ensure();
-      sound.chime();
-      state.started = true;
-      document.getElementById('intro-overlay').style.display = 'none';
-      showToast('Welcome Ayham! Walk around or tap Quick Rep.');
-    });
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) {
+          return;
+        }
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2600);
+      }
 
-    document.getElementById('btn-quick-rep').addEventListener('click', () => {
-      sound.ensure();
-      openCheckpointModal();
-    });
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+      }
 
-    document.getElementById('btn-interact').addEventListener('click', () => {
-      sound.ensure();
-      openCheckpointModal();
-    });
+      function syncHud() {
+        const st = STAGES[game.stageIdx] || STAGES[0];
+        const stageEl = document.getElementById("hud-stage");
+        const scoreEl = document.getElementById("hud-score");
+        const streakEl = document.getElementById("hud-streak");
+        const timeEl = document.getElementById("hud-time");
+        const mTag = document.getElementById("mission-tag");
+        const mTitle = document.getElementById("mission-title");
+        const mHint = document.getElementById("mission-hint");
 
-    document.getElementById('btn-guide').addEventListener('click', () => {
-      sound.ensure();
-      state.guideActive = !state.guideActive;
-      guideLine.visible = state.guideActive;
-      showToast(state.guideActive ? 'Guide line pointing to friendly NPC!' : 'Guide line hidden.');
-    });
+        if (stageEl) stageEl.textContent = (game.stageIdx + 1) + " / " + STAGES.length;
+        if (scoreEl) scoreEl.textContent = String(game.score);
+        if (streakEl) streakEl.textContent = game.streak + "x";
+        if (timeEl) timeEl.textContent = formatTime(game.seconds);
+        if (mTag) mTag.textContent = st.code + " • STAGE " + (game.stageIdx + 1);
+        if (mTitle) mTitle.textContent = st.name;
+        if (mHint) mHint.textContent = st.hint;
+      }
 
-    document.getElementById('btn-wallet').addEventListener('click', openWalletModal);
-    document.getElementById('btn-memories').addEventListener('click', openMemoryModal);
-    document.getElementById('btn-sound').addEventListener('click', (e) => {
-      sound.enabled = !sound.enabled;
-      e.target.textContent = `Sound: ${sound.enabled ? 'ON' : 'OFF'}`;
-      if (sound.enabled) sound.chime();
-    });
-
-    document.getElementById('cp-close').addEventListener('click', () => {
-      document.getElementById('checkpoint-modal').classList.remove('open');
-    });
-    document.getElementById('cp-next').addEventListener('click', advanceAfterRep);
-    document.getElementById('wallet-close').addEventListener('click', () => {
-      document.getElementById('wallet-modal').classList.remove('open');
-    });
-    document.getElementById('memory-close').addEventListener('click', () => {
-      document.getElementById('memory-modal').classList.remove('open');
-    });
-    document.getElementById('summary-close').addEventListener('click', () => {
-      document.getElementById('summary-modal').classList.remove('open');
-    });
-    document.getElementById('sum-open-memories').addEventListener('click', () => {
-      document.getElementById('summary-modal').classList.remove('open');
-      openMemoryModal();
-    });
-    document.getElementById('sum-replay').addEventListener('click', resetJourney);
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
+      // Three.js Setup
+      const container = document.getElementById("world-container");
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+      if (container) {
+        container.appendChild(renderer.domElement);
+      }
 
-    // Animation Loop
-    const clock = new THREE.Clock();
-    let autoOpenedAtNpc = false;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x070e1c);
+      scene.fog = new THREE.FogExp2(0x070e1c, 0.022);
 
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
+      const camera = new THREE.PerspectiveCamera(
+        55,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        140
+      );
+      camera.position.set(0, 12, 18);
 
-      const modalOpen = Boolean(document.querySelector('.modal-backdrop.open'));
-      if (state.started && !modalOpen) {
-        const speed = 7.8;
+      const ambient = new THREE.AmbientLight(0xdbeafe, 0.85);
+      scene.add(ambient);
+
+      const dirLight = new THREE.DirectionalLight(0xfff3c4, 1.35);
+      dirLight.position.set(10, 22, 12);
+      scene.add(dirLight);
+
+      // Ground & rail corridor
+      const groundGeo = new THREE.PlaneGeometry(44, 54);
+      const groundMat = new THREE.MeshStandardMaterial({
+        color: 0x0f1d33,
+        roughness: 0.8,
+        metalness: 0.1
+      });
+      const ground = new THREE.Mesh(groundGeo, groundMat);
+      ground.rotation.x = -Math.PI / 2;
+      scene.add(ground);
+
+      const grid = new THREE.GridHelper(44, 22, 0x2b4c7e, 0x172945);
+      grid.position.y = 0.02;
+      scene.add(grid);
+
+      // Decorative landmarks & moving Haramain rail car
+      const pillarMat = new THREE.MeshStandardMaterial({
+        color: 0x182c4d,
+        roughness: 0.5,
+        metalness: 0.25
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: 0x21b5a5,
+        emissive: 0x0b4f48,
+        roughness: 0.35
+      });
+
+      const pillars = [];
+      for (let i = -3; i <= 3; i++) {
+        const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.4), pillarMat);
+        leftPillar.position.set(-11, 1.6, i * 6.5);
+        scene.add(leftPillar);
+        pillars.push(leftPillar);
+
+        const rightPillar = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.4), pillarMat);
+        rightPillar.position.set(11, 1.6, i * 6.5);
+        scene.add(rightPillar);
+        pillars.push(rightPillar);
+      }
+
+      const train = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 6.2), accentMat);
+      train.position.set(-6.5, 0.7, 0);
+      scene.add(train);
+
+      // Player character
+      const playerGroup = new THREE.Group();
+      const playerBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.65, 0.78, 1.7, 20),
+        new THREE.MeshStandardMaterial({ color: 0x21b5a5, roughness: 0.35 })
+      );
+      playerBody.position.y = 0.85;
+      playerGroup.add(playerBody);
+
+      const playerHead = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 20, 20),
+        new THREE.MeshStandardMaterial({ color: 0xf4f7fc, roughness: 0.4 })
+      );
+      playerHead.position.y = 2.05;
+      playerGroup.add(playerHead);
+
+      playerGroup.position.set(0, 0, 8);
+      scene.add(playerGroup);
+
+      // Golden Checkpoint Beacon
+      const beaconGroup = new THREE.Group();
+      const ringMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(2.1, 0.14, 14, 40),
+        new THREE.MeshStandardMaterial({
+          color: 0xeab93b,
+          emissive: 0x7c5b0b,
+          roughness: 0.25
+        })
+      );
+      ringMesh.rotation.x = Math.PI / 2;
+      ringMesh.position.y = 0.2;
+      beaconGroup.add(ringMesh);
+
+      const pillarLight = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.25, 5.5, 16, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xeab93b,
+          transparent: true,
+          opacity: 0.22,
+          side: THREE.DoubleSide
+        })
+      );
+      pillarLight.position.y = 2.75;
+      beaconGroup.add(pillarLight);
+
+      beaconGroup.position.set(0, 0, -7);
+      scene.add(beaconGroup);
+
+      // Collectible Tokens
+      const tokenGeo = new THREE.OctahedronGeometry(0.62, 0);
+      const tokenMat = new THREE.MeshStandardMaterial({
+        color: 0xeab93b,
+        emissive: 0x6b4f08,
+        metalness: 0.4,
+        roughness: 0.2
+      });
+      const tokens = [];
+      const tokenCoords = [
+        [-4, 4],
+        [4, 3],
+        [-3, -2],
+        [4.5, -4],
+        [0, 1]
+      ];
+      tokenCoords.forEach(function (xy) {
+        const mesh = new THREE.Mesh(tokenGeo, tokenMat);
+        mesh.position.set(xy[0], 1.15, xy[1]);
+        scene.add(mesh);
+        tokens.push({ mesh: mesh, active: true });
+      });
+
+      function respawnTokens() {
+        tokens.forEach(function (t, idx) {
+          const xy = tokenCoords[idx % tokenCoords.length];
+          t.mesh.position.set(xy[0], 1.15, xy[1]);
+          t.mesh.visible = true;
+          t.active = true;
+        });
+      }
+
+      // Challenge & Modals
+      const startModal = document.getElementById("start-modal");
+      const challengeModal = document.getElementById("challenge-modal");
+      const infoModal = document.getElementById("info-modal");
+      const chBadge = document.getElementById("ch-badge");
+      const chQuestion = document.getElementById("ch-question");
+      const chChoices = document.getElementById("ch-choices");
+      const chFeedback = document.getElementById("ch-feedback");
+      const chContinueBtn = document.getElementById("btn-ch-continue");
+
+      function openChallenge() {
+        const st = STAGES[game.stageIdx] || STAGES[0];
+        if (chBadge) chBadge.textContent = st.code + " • CHECKPOINT CHALLENGE";
+        if (chQuestion) chQuestion.textContent = st.question;
+        if (chFeedback) {
+          chFeedback.textContent = "";
+          chFeedback.className = "feedback";
+        }
+        if (chContinueBtn) chContinueBtn.classList.add("hidden");
+        if (chChoices) {
+          chChoices.innerHTML = "";
+          st.options.forEach(function (opt, idx) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.textContent = opt;
+            btn.addEventListener("click", function () {
+              if (idx === st.correctIndex) {
+                game.streak += 1;
+                const earned = 100 + game.streak * 25;
+                game.score += earned;
+                playTone(660, 0.16, "triangle");
+                if (chFeedback) {
+                  chFeedback.textContent = "Great job! +" + earned + " pts • " + st.arabic;
+                  chFeedback.className = "feedback ok";
+                }
+                game.log.push(st.code + " cleared (+" + earned + " pts)");
+                if (chContinueBtn) chContinueBtn.classList.remove("hidden");
+                syncHud();
+              } else {
+                game.streak = 0;
+                playTone(220, 0.2, "sawtooth");
+                if (chFeedback) {
+                  chFeedback.textContent = "Not quite — try another option!";
+                  chFeedback.className = "feedback bad";
+                }
+                syncHud();
+              }
+            });
+            chChoices.appendChild(btn);
+          });
+        }
+        if (challengeModal) challengeModal.classList.remove("hidden");
+      }
+
+      function advanceStage() {
+        if (challengeModal) challengeModal.classList.add("hidden");
+        game.challengeTriggeredForStage = false;
+        playerGroup.position.set(0, 0, 8);
+        respawnTokens();
+
+        if (game.stageIdx < STAGES.length - 1) {
+          game.stageIdx += 1;
+          showToast("Arrived at " + STAGES[game.stageIdx].code + "!");
+        } else {
+          openInfo(
+            "JOURNEY COMPLETE",
+            "Haramain Route Complete!",
+            "Final Score: " + game.score + " pts • Time: " + formatTime(game.seconds),
+            game.log.slice().reverse()
+          );
+          game.stageIdx = 0;
+        }
+        syncHud();
+      }
+
+      function openInfo(badge, title, copy, items) {
+        const bEl = document.getElementById("info-badge");
+        const tEl = document.getElementById("info-title");
+        const cEl = document.getElementById("info-copy");
+        const lEl = document.getElementById("info-list");
+        if (bEl) bEl.textContent = badge;
+        if (tEl) tEl.textContent = title;
+        if (cEl) cEl.textContent = copy;
+        if (lEl) {
+          lEl.innerHTML = "";
+          items.forEach(function (txt) {
+            const div = document.createElement("div");
+            div.className = "log-entry";
+            div.textContent = txt;
+            lEl.appendChild(div);
+          });
+        }
+        if (infoModal) infoModal.classList.remove("hidden");
+      }
+
+      function startGame() {
+        game.started = true;
+        if (startModal) startModal.classList.add("hidden");
+        playTone(523.25, 0.14, "sine");
+        showToast("Journey started! Collect gold tokens or walk into the beacon.");
+        syncHud();
+      }
+
+      // Controls
+      window.addEventListener("resize", function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function setKey(k, pressed) {
+        if (Object.prototype.hasOwnProperty.call(game.keys, k)) {
+          game.keys[k] = pressed;
+        }
+      }
+
+      window.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setKey("up", true);
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setKey("down", true);
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setKey("left", true);
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setKey("right", true);
+        if (e.code === "Space") {
+          game.boostUntil = performance.now() + 550;
+          playTone(784, 0.08, "sine");
+        }
+      });
+
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") setKey("up", false);
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") setKey("down", false);
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") setKey("left", false);
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") setKey("right", false);
+      });
+
+      document.querySelectorAll(".dpad-btn").forEach(function (btn) {
+        const dir = btn.getAttribute("data-dir");
+        btn.addEventListener("pointerdown", function () { setKey(dir, true); });
+        btn.addEventListener("pointerup", function () { setKey(dir, false); });
+        btn.addEventListener("pointerleave", function () { setKey(dir, false); });
+      });
+
+      document.getElementById("btn-start")?.addEventListener("click", startGame);
+      document.getElementById("btn-dash")?.addEventListener("click", function () {
+        game.boostUntil = performance.now() + 550;
+        playTone(784, 0.08, "sine");
+      });
+      document.getElementById("btn-guide")?.addEventListener("click", function () {
+        const st = STAGES[game.stageIdx] || STAGES[0];
+        openInfo("FRIENDLY GUIDE", st.name, st.note, ["Arabic: " + st.arabic]);
+      });
+      document.getElementById("btn-open-challenge")?.addEventListener("click", function () {
+        if (!game.started) startGame();
+        openChallenge();
+      });
+      document.getElementById("btn-ch-continue")?.addEventListener("click", advanceStage);
+      document.getElementById("btn-log")?.addEventListener("click", function () {
+        openInfo("MEMORY LOG", "Your Journey Log", "Milestones earned so far:", game.log.slice().reverse());
+      });
+      document.getElementById("btn-sound")?.addEventListener("click", function (e) {
+        game.soundOn = !game.soundOn;
+        e.currentTarget.textContent = game.soundOn ? "Sound: ON" : "Sound: OFF";
+      });
+      document.getElementById("btn-info-close")?.addEventListener("click", function () {
+        if (infoModal) infoModal.classList.add("hidden");
+      });
+
+      window.setInterval(function () {
+        const modalOpen =
+          (challengeModal && !challengeModal.classList.contains("hidden")) ||
+          (infoModal && !infoModal.classList.contains("hidden")) ||
+          (startModal && !startModal.classList.contains("hidden"));
+        if (game.started && !modalOpen) {
+          game.seconds += 1;
+          syncHud();
+        }
+      }, 1000);
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        const isBoosted = now < game.boostUntil;
+        const speed = (isBoosted ? 13 : 7.5) * dt;
+
         let mx = 0;
         let mz = 0;
-        if (keys.left) mx -= 1;
-        if (keys.right) mx += 1;
-        if (keys.up) mz -= 1;
-        if (keys.down) mz += 1;
+        if (game.keys.left) mx -= 1;
+        if (game.keys.right) mx += 1;
+        if (game.keys.up) mz -= 1;
+        if (game.keys.down) mz += 1;
 
         if (mx !== 0 || mz !== 0) {
           const len = Math.hypot(mx, mz);
-          mx /= len;
-          mz /= len;
-          player.position.x = Math.max(-24, Math.min(24, player.position.x + mx * speed * dt));
-          player.position.z = Math.max(-20, Math.min(10, player.position.z + mz * speed * dt));
-          player.rotation.y = Math.atan2(mx, mz);
-          bodyMesh.position.y = 1.0 + Math.abs(Math.sin(elapsed * 11)) * 0.07;
-        } else {
-          bodyMesh.position.y = 1.0;
+          playerGroup.position.x += (mx / len) * speed;
+          playerGroup.position.z += (mz / len) * speed;
+          playerGroup.position.x = Math.max(-8.8, Math.min(8.8, playerGroup.position.x));
+          playerGroup.position.z = Math.max(-14, Math.min(14, playerGroup.position.z));
+          playerGroup.rotation.y = Math.atan2(mx, mz);
         }
-      }
 
-      // Beacon pulse & proximity check with friendly NPC
-      const pulse = 1 + Math.sin(elapsed * 3.5) * 0.1;
-      beaconRing.scale.set(pulse, pulse, 1);
-
-      const dist = Math.hypot(player.position.x - npc.position.x, player.position.z - npc.position.z);
-      if (dist < 2.2) {
-        if (!autoOpenedAtNpc && state.started && !modalOpen) {
-          autoOpenedAtNpc = true;
-          openCheckpointModal();
+        // Animate Haramain rail train and tokens
+        train.position.z += 11 * dt;
+        if (train.position.z > 22) {
+          train.position.z = -22;
         }
-      } else if (dist > 3.2) {
-        autoOpenedAtNpc = false;
+
+        ringMesh.rotation.z += 1.4 * dt;
+
+        tokens.forEach(function (t) {
+          if (!t.active) return;
+          t.mesh.rotation.y += 2.2 * dt;
+          t.mesh.position.y = 1.15 + Math.sin(now * 0.004 + t.mesh.position.x) * 0.18;
+
+          const dist = Math.hypot(
+            playerGroup.position.x - t.mesh.position.x,
+            playerGroup.position.z - t.mesh.position.z
+          );
+          if (dist < 1.55) {
+            t.active = false;
+            t.mesh.visible = false;
+            game.score += 30;
+            playTone(880, 0.1, "sine");
+            showToast("+30 Token Bonus!");
+            syncHud();
+          }
+        });
+
+        // Trigger challenge when walking into beacon
+        const modalOpen =
+          (challengeModal && !challengeModal.classList.contains("hidden")) ||
+          (infoModal && !infoModal.classList.contains("hidden"));
+        const beaconDist = Math.hypot(
+          playerGroup.position.x - beaconGroup.position.x,
+          playerGroup.position.z - beaconGroup.position.z
+        );
+        if (game.started && !modalOpen && !game.challengeTriggeredForStage && beaconDist < 2.5) {
+          game.challengeTriggeredForStage = true;
+          openChallenge();
+        }
+
+        // Smooth camera follow
+        camera.position.x += (playerGroup.position.x * 0.55 - camera.position.x) * 0.08;
+        camera.position.z += (playerGroup.position.z + 11 - camera.position.z) * 0.08;
+        camera.lookAt(playerGroup.position.x * 0.4, 1.2, playerGroup.position.z - 2);
+
+        renderer.render(scene, camera);
+        window.requestAnimationFrame(animate);
       }
 
-      if (state.guideActive) {
-        const posAttr = guideLine.geometry.getAttribute('position');
-        posAttr.setXYZ(0, player.position.x, 0.25, player.position.z);
-        posAttr.setXYZ(1, npc.position.x, 0.25, npc.position.z);
-        posAttr.needsUpdate = true;
-      }
-
-      // Smooth camera follow
-      const targetCamX = player.position.x * 0.72;
-      const targetCamY = 10.5;
-      const targetCamZ = player.position.z + 9.5;
-      camera.position.x += (targetCamX - camera.position.x) * 0.08;
-      camera.position.y += (targetCamY - camera.position.y) * 0.08;
-      camera.position.z += (targetCamZ - camera.position.z) * 0.08;
-      camera.lookAt(player.position.x * 0.6, 1.2, player.position.z - 3.5);
-
-      renderer.render(scene, camera);
-    }
-
-    // Initialize
-    buildStageScene(STAGES[0]);
-    updateHUD();
-    animate();
+      syncHud();
+      window.requestAnimationFrame(animate);
+    })();
   </script>
 </body>
 </html>
